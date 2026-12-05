@@ -47,17 +47,14 @@ Status yang dipakai: *Belum dimulai*, *Sedang dikerjakan*, *Selesai*.
 
 Minggu 1 dan 2 dikerjakan di luar repository (dokumen SRS dan desain Figma), sehingga tidak memiliki hash commit. Mulai minggu 3, setiap progres kode dicatat dengan hash commit.
 
-### Minggu 1 (tanggal: isi)
+### Minggu 1 (tanggal: 20/11/2026)
 - **Progres:** menyusun dokumen SRS GlowPOS. Draft v0.1 dibuat pada 25/11/2026, lalu direvisi menjadi v0.2 pada 04/12/2026 berdasarkan komentar asisten dosen (satu aktor User (Owner), kamus data tanpa kolom role, serta perbaikan use case dan activity diagram).
-- **Commit:** -
 
-### Minggu 2 (tanggal: isi)
+### Minggu 2 (tanggal: 27/11/2026)
 - **Progres:** merancang wireframe dan prototype di Figma (file "GlowPOS – Desain Aplikasi"). Mencakup 19 halaman utama sesuai SRS dan layar kondisi (dialog konfirmasi, pesan error, daftar kosong, stok habis).
-- **Commit:** -
 
-### Minggu 3 (tanggal: isi)
+### Minggu 3 (tanggal: 05/12/2026)
 - **Progres:** membuat proyek Android 0237_GlowPOS (Empty Activity dengan Jetpack Compose, Kotlin, minSdk API 26) dan repository GitHub 0237_GlowPOS. Commit awal memuat struktur proyek dan konfigurasi Gradle.
-- **Commit:** `5a51ada` inisialisasi proyek Android GlowPOS (Empty Activity, Jetpack Compose, Kotlin, minSdk 26)
 - **Rencana lanjutan:** mulai dari backend, lalu frontend.
 
 ### Minggu 4 (rencana)
