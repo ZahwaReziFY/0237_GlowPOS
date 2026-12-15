@@ -1,4 +1,4 @@
-package com.example.a0237_glowpos.data.remote.dto
+package com.example.a0237_glowpos.data.modeldata
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
