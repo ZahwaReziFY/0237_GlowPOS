@@ -14,6 +14,9 @@ fun CreationExtras.aplikasiGlowPOS(): AplikasiGlowPOS =
 object PenyediaViewModel {
     val Factory = viewModelFactory {
         initializer {
+            SplashViewModel(aplikasiGlowPOS().container.repositoryAuth)
+        }
+        initializer {
             LoginViewModel(aplikasiGlowPOS().container.repositoryAuth)
         }
         initializer {
