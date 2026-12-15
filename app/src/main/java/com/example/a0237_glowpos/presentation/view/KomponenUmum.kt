@@ -1,0 +1,191 @@
+package com.example.a0237_glowpos.presentation.view
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import com.example.a0237_glowpos.R
+
+// ===================== KARTU PUTIH =====================
+// Wadah form berwarna putih dengan sudut membulat (prototype Figma)
+@Composable
+fun KartuPutih(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            content = content
+        )
+    }
+}
+
+// ===================== KOLOM ISIAN =====================
+// Label di atas kolom, pesan error di bawah kolom (UMUM-05)
+@Composable
+fun KolomIsian(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    pesanError: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Next,
+    enabled: Boolean = true,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    onDone: () -> Unit = {}
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(placeholder) },
+            isError = pesanError != null,
+            supportingText = if (pesanError != null) {
+                { Text(pesanError) }
+            } else null,
+            singleLine = true,
+            enabled = enabled,
+            visualTransformation = visualTransformation,
+            trailingIcon = trailingIcon,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                errorIndicatorColor = Color.Transparent
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+// ===================== KOLOM PASSWORD =====================
+// Kolom password dengan ikon mata untuk menampilkan/menyembunyikan (AUTH-14)
+@Composable
+fun KolomPassword(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    pesanError: String? = null,
+    imeAction: ImeAction = ImeAction.Next,
+    enabled: Boolean = true,
+    onDone: () -> Unit = {}
+) {
+    var terlihat by rememberSaveable { mutableStateOf(false) }
+
+    KolomIsian(
+        label = label,
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        placeholder = placeholder,
+        pesanError = pesanError,
+        keyboardType = KeyboardType.Password,
+        imeAction = imeAction,
+        enabled = enabled,
+        visualTransformation = if (terlihat) {
+            VisualTransformation.None
+        } else {
+            PasswordVisualTransformation()
+        },
+        trailingIcon = {
+            IconButton(onClick = { terlihat = !terlihat }) {
+                Icon(
+                    imageVector = if (terlihat) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringResource(
+                        if (terlihat) R.string.sembunyikan_password else R.string.tampilkan_password
+                    )
+                )
+            }
+        },
+        onDone = onDone
+    )
+}
+
+// ===================== TOMBOL UTAMA =====================
+// Tombol hitam membulat penuh (prototype Figma). Nonaktif jika form belum
+// valid (UMUM-05) dan menampilkan loading saat data dikirim (UMUM-02)
+@Composable
+fun TombolUtama(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    sedangMemuat: Boolean = false
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !sedangMemuat,
+        shape = CircleShape,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.tinggi_tombol))
+    ) {
+        if (sedangMemuat) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(22.dp)
+            )
+        } else {
+            Text(text = teks, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
