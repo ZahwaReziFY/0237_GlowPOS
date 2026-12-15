@@ -20,6 +20,12 @@
     <string name="placeholder_password">Password</string>
     <string name="belum_punya_akun">Belum punya akun? Daftar</string>
 
+    <!-- Form Register (AUTH-01, prototype Figma) -->
+    <string name="label_nama_owner">Nama owner</string>
+    <string name="label_nama_toko">Nama toko</string>
+    <string name="label_konfirmasi_password">Konfirmasi password</string>
+    <string name="registrasi_berhasil">Registrasi berhasil, silakan login</string>
+
     <!-- Ikon mata kolom password (AUTH-14) -->
     <string name="tampilkan_password">Tampilkan password</string>
     <string name="sembunyikan_password">Sembunyikan password</string>
