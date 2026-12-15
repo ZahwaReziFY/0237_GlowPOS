@@ -12,9 +12,11 @@ import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLogin
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
+import com.example.a0237_glowpos.presentation.view.SplashScreen
 
 // Kunci untuk mengirim pesan snackbar ke halaman Login
 private const val KUNCI_PESAN_LOGIN = "pesan_login"
@@ -40,9 +42,27 @@ fun HostNavigasi(
 ) {
     NavHost(
         navController = navController,
-        startDestination = DestinasiLogin.route,
+        startDestination = DestinasiSplash.route,
         modifier = modifier
     ) {
+        // ---------- SPLASH ----------
+        composable(DestinasiSplash.route) {
+            SplashScreen(
+                // Token tersimpan -> langsung ke Beranda (AUTH-11)
+                onKeBeranda = {
+                    navController.navigate(DestinasiBeranda.route) {
+                        popUpTo(DestinasiSplash.route) { inclusive = true }
+                    }
+                },
+                // Belum login -> ke Login
+                onKeLogin = {
+                    navController.navigate(DestinasiLogin.route) {
+                        popUpTo(DestinasiSplash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         // ---------- LOGIN ----------
         composable(DestinasiLogin.route) { entry ->
             // Pesan dari halaman lain, contoh "Registrasi berhasil, silakan login".
