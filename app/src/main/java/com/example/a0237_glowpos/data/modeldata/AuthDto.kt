@@ -2,6 +2,7 @@ package com.example.a0237_glowpos.data.modeldata
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import com.example.a0237_glowpos.domain.model.Pengguna
 
 // ---------- Request ----------
 
@@ -50,4 +51,12 @@ data class PenggunaDto(
     @SerialName("nama_owner") val namaOwner: String = "",
     @SerialName("nama_toko") val namaToko: String = "",
     val email: String = ""
+)
+
+// Mengubah data dari API (lapisan data) menjadi model domain
+fun PenggunaDto.keDomain() = Pengguna(
+    id = id,
+    namaOwner = namaOwner,
+    namaToko = namaToko,
+    email = email
 )
