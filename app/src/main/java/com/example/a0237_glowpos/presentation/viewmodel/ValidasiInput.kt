@@ -21,3 +21,88 @@ fun DetailLogin.toUIStateLogin(): UIStateLogin {
         isEntryValid = email.isNotBlank() && password.isNotEmpty()
     )
 }
+
+// ===================== STATE FORM REGISTER =====================
+
+// Isi kolom form Register (AUTH-01)
+data class DetailRegister(
+    val namaOwner: String = "",
+    val namaToko: String = "",
+    val email: String = "",
+    val password: String = "",
+    val konfirmasiPassword: String = ""
+)
+
+// Pesan error di bawah setiap kolom (UMUM-05)
+data class ErrorRegister(
+    val namaOwner: String? = null,
+    val namaToko: String? = null,
+    val email: String? = null,
+    val password: String? = null,
+    val konfirmasiPassword: String? = null
+) {
+    val adaError: Boolean
+        get() = listOf(namaOwner, namaToko, email, password, konfirmasiPassword).any { it != null }
+}
+
+data class UIStateRegister(
+    val detailRegister: DetailRegister = DetailRegister(),
+    val errorRegister: ErrorRegister = ErrorRegister(),
+    val isEntryValid: Boolean = false
+)
+
+// Aturan sama dengan validasi di backend (SEC-05)
+private val REGEX_NAMA_OWNER = Regex("^[A-Za-z .']+$")       // huruf, spasi, apostrof, titik
+private val REGEX_NAMA_TOKO = Regex("^[A-Za-z0-9 &.'-]+$")   // huruf, angka, spasi, & . ' -
+private val REGEX_EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") // nama@domain.com
+
+private fun Char.adalahHuruf() = this in 'A'..'Z' || this in 'a'..'z'
+
+// Pesan error hanya muncul setelah kolom mulai diisi
+fun DetailRegister.toUIStateRegister(): UIStateRegister {
+    val owner = namaOwner.trim()
+    val toko = namaToko.trim()
+    val mail = email.trim()
+
+    val error = ErrorRegister(
+        // AUTH-02
+        namaOwner = when {
+            owner.isEmpty() -> null
+            !REGEX_NAMA_OWNER.matches(owner) -> "Nama hanya boleh berisi huruf"
+            owner.length !in 3..100 -> "Nama owner harus 3–100 karakter"
+            else -> null
+        },
+        // AUTH-03
+        namaToko = when {
+            toko.isEmpty() -> null
+            toko.length !in 3..100 -> "Nama toko harus 3–100 karakter"
+            !REGEX_NAMA_TOKO.matches(toko) ->
+                "Nama toko hanya boleh berisi huruf, angka, spasi, dan simbol & . ' -"
+            else -> null
+        },
+        // AUTH-04 ("Email sudah terdaftar" dicek oleh server)
+        email = when {
+            mail.isEmpty() -> null
+            mail.length > 150 || !REGEX_EMAIL.matches(mail) -> "Format email tidak valid"
+            else -> null
+        },
+        // AUTH-05
+        password = when {
+            password.isEmpty() -> null
+            password.length < 8 || password.none { it.adalahHuruf() } || password.none { it.isDigit() } ->
+                "Password minimal 8 karakter dan berisi huruf serta angka"
+            else -> null
+        },
+        konfirmasiPassword = if (konfirmasiPassword.isNotEmpty() && konfirmasiPassword != password) {
+            "Konfirmasi password tidak sama"
+        } else null
+    )
+
+    return UIStateRegister(
+        detailRegister = this,
+        errorRegister = error,
+        // Tombol "Daftar" aktif jika semua kolom terisi dan tidak ada error (AUTH-01, UMUM-05)
+        isEntryValid = owner.isNotEmpty() && toko.isNotEmpty() && mail.isNotEmpty() &&
+                password.isNotEmpty() && konfirmasiPassword.isNotEmpty() && !error.adaError
+    )
+}
