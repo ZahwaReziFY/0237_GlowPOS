@@ -1,9 +1,11 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,7 +45,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.example.a0237_glowpos.R
 
 // ===================== TOP BAR DENGAN TOMBOL KEMBALI =====================
@@ -231,6 +236,99 @@ fun TombolUtama(
             )
         } else {
             Text(text = teks, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+// ===================== LOADING =====================
+// Indikator loading saat data sedang dimuat (UMUM-02)
+@Composable
+fun TampilanMemuat(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+        Text(
+            text = stringResource(R.string.memuat),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+// ===================== GAGAL + COBA LAGI =====================
+// Pesan saat server tidak bisa dihubungi dan tombol "Coba Lagi" (UMUM-04)
+@Composable
+fun TampilanGagal(
+    pesan: String,
+    onCobaLagi: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(dimensionResource(R.dimen.padding_large)),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = pesan,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+        TombolUtama(teks = stringResource(R.string.coba_lagi), onClick = onCobaLagi)
+    }
+}
+
+// ===================== DIALOG KONFIRMASI =====================
+// Dialog dengan tombol "Batal" dan "Ya" (SRS 4.1, SAFE-01, prototype Figma)
+@Composable
+fun DialogKonfirmasi(
+    pesan: String,
+    onYa: () -> Unit,
+    onBatal: () -> Unit,
+    sedangMemuat: Boolean = false
+) {
+    Dialog(onDismissRequest = { if (!sedangMemuat) onBatal() }) {
+        Surface(
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
+                Text(
+                    text = pesan,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
+                    Button(
+                        onClick = onBatal,
+                        enabled = !sedangMemuat,
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(dimensionResource(R.dimen.tinggi_tombol))
+                    ) {
+                        Text(stringResource(R.string.batal), style = MaterialTheme.typography.titleMedium)
+                    }
+                    TombolUtama(
+                        teks = stringResource(R.string.ya),
+                        onClick = onYa,
+                        sedangMemuat = sedangMemuat,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
 }
