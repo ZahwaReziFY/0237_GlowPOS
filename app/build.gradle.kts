@@ -13,7 +13,10 @@ android {
     defaultConfig {
         applicationId = "com.example.a0237_glowpos"
         minSdk = 26
-        targetSdk = 37
+        // Target 36: Android 17 memblokir akses jaringan lokal (termasuk 10.0.2.2)
+        // untuk aplikasi yang menargetkan SDK 37, kecuali meminta izin
+        // ACCESS_LOCAL_NETWORK. Dengan target 36, izin INTERNET sudah cukup.
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
