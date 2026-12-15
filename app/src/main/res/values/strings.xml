@@ -26,6 +26,11 @@
     <string name="label_konfirmasi_password">Konfirmasi password</string>
     <string name="registrasi_berhasil">Registrasi berhasil, silakan login</string>
 
+    <!-- Profil dan logout (AUTH-12, AUTH-13, prototype Figma) -->
+    <string name="label_email_hanya_dibaca">Email (hanya dibaca)</string>
+    <string name="logout">Logout</string>
+    <string name="tanya_logout">Logout dari akun ini?</string>
+
     <!-- Ikon mata kolom password (AUTH-14) -->
     <string name="tampilkan_password">Tampilkan password</string>
     <string name="sembunyikan_password">Sembunyikan password</string>
