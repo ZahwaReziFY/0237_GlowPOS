@@ -57,7 +57,7 @@ Minggu 1 dan 2 dikerjakan di luar repository (dokumen SRS dan desain Figma), seh
 - **Progres:** membuat proyek Android 0237_GlowPOS (Empty Activity dengan Jetpack Compose, Kotlin, minSdk API 26) dan repository GitHub 0237_GlowPOS. Commit awal memuat struktur proyek dan konfigurasi Gradle.
 - **Rencana lanjutan:** mulai dari backend, lalu frontend.
 
-### Minggu 4 (rencana)
+### Minggu 4 (tanggal: 08/12/2026)
 - **Backend:** inisialisasi proyek Express dengan Sequelize dan PostgreSQL, koneksi database, struktur routes–controller–service, autentikasi register, login, refresh token, dan logout (JWT).
 - **Frontend:** struktur MVVM dan Clean Architecture (data, domain, presentation), Navigation Compose, tema Material 3, dan halaman Login serta Register.
 
