@@ -8,6 +8,11 @@
     <string name="menu_nota">Nota</string>
     <string name="menu_laporan">Laporan</string>
 
+    <!-- Judul halaman autentikasi (SRS Tabel 3) -->
+    <string name="judul_login">Masuk</string>
+    <string name="judul_register">Daftar</string>
+    <string name="judul_profil">Profil</string>
+
     <!-- Tombol umum -->
     <string name="simpan">Simpan</string>
     <string name="tambah">Tambah</string>
