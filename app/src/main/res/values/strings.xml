@@ -13,6 +13,10 @@
     <string name="judul_register">Daftar</string>
     <string name="judul_profil">Profil</string>
 
+    <!-- Ikon mata kolom password (AUTH-14) -->
+    <string name="tampilkan_password">Tampilkan password</string>
+    <string name="sembunyikan_password">Sembunyikan password</string>
+
     <!-- Tombol umum -->
     <string name="simpan">Simpan</string>
     <string name="tambah">Tambah</string>
