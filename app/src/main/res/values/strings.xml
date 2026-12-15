@@ -13,6 +13,13 @@
     <string name="judul_register">Daftar</string>
     <string name="judul_profil">Profil</string>
 
+    <!-- Form Login (SRS Tabel 3 no. 2, prototype Figma) -->
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="placeholder_email">nama@toko.com</string>
+    <string name="placeholder_password">Password</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+
     <!-- Ikon mata kolom password (AUTH-14) -->
     <string name="tampilkan_password">Tampilkan password</string>
     <string name="sembunyikan_password">Sembunyikan password</string>
