@@ -1,0 +1,20 @@
+package com.example.a0237_glowpos.presentation.viewmodel
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
+
+// Mengambil AplikasiGlowPOS supaya ViewModel bisa memakai container
+fun CreationExtras.aplikasiGlowPOS(): AplikasiGlowPOS =
+    (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AplikasiGlowPOS)
+
+// Pabrik semua ViewModel GlowPOS (pola sama dengan praktikum)
+object PenyediaViewModel {
+    val Factory = viewModelFactory {
+        initializer {
+            LoginViewModel(aplikasiGlowPOS().container.repositoryAuth)
+        }
+    }
+}
