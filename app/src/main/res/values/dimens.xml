@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Jarak (padding / spacing), disesuaikan dengan prototype Figma -->
+    <dimen name="padding_extra_small">4dp</dimen>
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">20dp</dimen>
+    <dimen name="padding_extra_large">32dp</dimen>
+
+    <!-- Sudut membulat kartu dan tombol -->
+    <dimen name="sudut_kecil">12dp</dimen>
+    <dimen name="sudut_sedang">16dp</dimen>
+    <dimen name="sudut_besar">24dp</dimen>
+
+    <!-- Ukuran komponen -->
+    <dimen name="tinggi_tombol">52dp</dimen>
+    <dimen name="ukuran_foto_produk">56dp</dimen>
+</resources>
