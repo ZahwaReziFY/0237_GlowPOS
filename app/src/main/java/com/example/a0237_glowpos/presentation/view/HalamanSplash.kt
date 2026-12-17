@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0237_glowpos.R
+import com.example.a0237_glowpos.presentation.theme.Blush
+import com.example.a0237_glowpos.presentation.theme.Charcoal
+import com.example.a0237_glowpos.presentation.theme.RoseGold
+import com.example.a0237_glowpos.presentation.theme.White
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.SplashViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.TujuanSplash
@@ -54,11 +56,12 @@ fun SplashScreen(
         }
     }
 
-    // Tampilan sesuai prototype Figma: logo "G", nama aplikasi, dan titik loading
+    // Tampilan sesuai prototype Figma "01 Splash": latar Charcoal,
+    // logo lingkaran Rose gold dengan huruf "G", nama aplikasi putih, dan titik loading
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(Charcoal),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -66,16 +69,13 @@ fun SplashScreen(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(120.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar))
-                )
+                .background(color = RoseGold, shape = CircleShape)
         ) {
             Text(
                 text = "G",
                 fontSize = 52.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = Charcoal
             )
         }
 
@@ -85,7 +85,7 @@ fun SplashScreen(
             text = stringResource(R.string.app_name),
             fontSize = 34.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = White
         )
 
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
@@ -114,7 +114,7 @@ private fun TitikLoading() {
                 modifier = Modifier
                     .size(8.dp)
                     .alpha(transparansi)
-                    .background(MaterialTheme.colorScheme.secondary, CircleShape)
+                    .background(Blush, CircleShape)
             )
         }
     }
