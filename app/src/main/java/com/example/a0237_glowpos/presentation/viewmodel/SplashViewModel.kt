@@ -9,27 +9,31 @@ import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import kotlinx.coroutines.launch
 
 // Halaman tujuan setelah Splash (SRS Tabel 3 no. 1)
-sealed interface TujuanSplash {
-    object Memeriksa : TujuanSplash
-    object Beranda : TujuanSplash
-    object Login : TujuanSplash
+sealed interface StatusUiSplash {
+    object Loading : StatusUiSplash
+    object Beranda : StatusUiSplash
+    object Login : StatusUiSplash
 }
 
 class SplashViewModel(private val repositoryAuth: RepositoryAuth) : ViewModel() {
 
-    var tujuan: TujuanSplash by mutableStateOf(TujuanSplash.Memeriksa)
+    var statusUiSplash: StatusUiSplash by mutableStateOf(StatusUiSplash.Loading)
         private set
 
     init {
-        periksaToken()
+        cekToken()
     }
 
     // AUTH-11: jika token tersimpan, langsung ke Beranda; jika tidak, ke Login.
     // Jika ternyata refresh token sudah tidak berlaku, request pertama di Beranda
     // akan ditolak dan aplikasi kembali ke Login (AUTH-10)
-    private fun periksaToken() {
+    fun cekToken() {
         viewModelScope.launch {
-            tujuan = if (repositoryAuth.sudahLogin()) TujuanSplash.Beranda else TujuanSplash.Login
+            statusUiSplash = try {
+                if (repositoryAuth.cekSudahLogin()) StatusUiSplash.Beranda else StatusUiSplash.Login
+            } catch (e: Exception) {
+                StatusUiSplash.Login
+            }
         }
     }
 }
