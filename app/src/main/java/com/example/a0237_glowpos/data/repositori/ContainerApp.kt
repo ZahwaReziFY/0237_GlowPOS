@@ -4,7 +4,8 @@ import android.app.Application
 import android.content.Context
 import com.example.a0237_glowpos.data.apiservice.ServiceApiGlowPOS
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
-import com.example.a0237_glowpos.domain.repositori.RepositoryAuth // BARU
+import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
+import com.example.a0237_glowpos.domain.repositori.RepositoryDashboard
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,7 +26,8 @@ import java.util.concurrent.TimeUnit
 interface ContainerApp {
     val preferensiSesi: PreferensiSesi
     val serviceApi: ServiceApiGlowPOS
-    val repositoryAuth: RepositoryAuth // BARU
+    val repositoryAuth: RepositoryAuth
+    val repositoryDashboard: RepositoryDashboard
 
     // Dikirim saat refresh token tidak berlaku lagi (AUTH-10),
     // supaya aplikasi kembali ke halaman Login
@@ -168,9 +170,13 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofit.create(ServiceApiGlowPOS::class.java)
     }
 
-    // BARU: repository yang dipakai ViewModel
+    // Repository yang dipakai ViewModel
     override val repositoryAuth: RepositoryAuth by lazy {
         JaringanRepositoryAuth(serviceApi, preferensiSesi)
+    }
+
+    override val repositoryDashboard: RepositoryDashboard by lazy {
+        JaringanRepositoryDashboard(serviceApi)
     }
 }
 
