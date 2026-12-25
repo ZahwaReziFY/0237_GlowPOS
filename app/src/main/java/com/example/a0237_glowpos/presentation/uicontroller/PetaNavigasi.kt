@@ -75,13 +75,13 @@ fun HostNavigasi(
         composable(DestinasiSplash.route) {
             SplashScreen(
                 // Token tersimpan -> langsung ke Beranda (AUTH-11)
-                onKeBeranda = {
+                navigateToBeranda = {
                     navController.navigate(DestinasiBeranda.route) {
                         popUpTo(DestinasiSplash.route) { inclusive = true }
                     }
                 },
                 // Belum login -> ke Login
-                onKeLogin = {
+                navigateToLogin = {
                     navController.navigate(DestinasiLogin.route) {
                         popUpTo(DestinasiSplash.route) { inclusive = true }
                     }
@@ -97,13 +97,13 @@ fun HostNavigasi(
                 entry.savedStateHandle.remove<String>(KUNCI_PESAN_LOGIN)
             }
             LoginScreen(
-                onLoginSukses = {
+                navigateToBeranda = {
                     navController.navigate(DestinasiBeranda.route) {
                         // Hapus Login dari tumpukan, supaya tombol Back tidak kembali ke Login
                         popUpTo(DestinasiLogin.route) { inclusive = true }
                     }
                 },
-                onKeRegister = { navController.navigate(DestinasiRegister.route) },
+                navigateToRegister = { navController.navigate(DestinasiRegister.route) },
                 pesanAwal = pesanAwal
             )
         }
@@ -112,30 +112,30 @@ fun HostNavigasi(
         composable(DestinasiRegister.route) {
             val pesanBerhasil = stringResource(R.string.registrasi_berhasil)
             RegisterScreen(
-                onRegisterSukses = {
+                navigateToLogin = {
                     // Kembali ke Login dan tampilkan pesan berhasil (SRS 3.1.2)
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set(KUNCI_PESAN_LOGIN, pesanBerhasil)
                     navController.kembaliAman()
                 },
-                onKembali = { navController.kembaliAman() }
+                navigateBack = { navController.kembaliAman() }
             )
         }
 
         // ---------- BERANDA ----------
         composable(DestinasiBeranda.route) {
             BerandaScreen(
-                onKeProfil = { navController.navigate(DestinasiProfil.route) }
+                navigateToProfil = { navController.navigate(DestinasiProfil.route) }
             )
         }
 
         // ---------- PROFIL ----------
         composable(DestinasiProfil.route) {
             ProfilScreen(
-                onKembali = { navController.kembaliAman() },
+                navigateBack = { navController.kembaliAman() },
                 // Setelah logout, hapus semua halaman lalu buka Login (AUTH-12)
-                onLogoutSukses = { navController.keLogin() }
+                navigateToLogin = { navController.keLogin() }
             )
         }
     }
