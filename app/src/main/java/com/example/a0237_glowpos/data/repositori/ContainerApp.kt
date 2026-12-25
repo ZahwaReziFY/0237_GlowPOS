@@ -86,7 +86,7 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         }
 
         val token = preferensiSesi.accessTokenSaatIni
-            ?: runBlocking { preferensiSesi.muatSesi() }
+            ?: runBlocking { preferensiSesi.loadSesi() }
 
         val requestBaru = if (token.isNullOrBlank()) {
             requestAsli
@@ -139,7 +139,7 @@ class DefaultContainerApp(context: Context) : ContainerApp {
                 }
 
                 // Simpan access token baru, lalu ulangi request tadi (AUTH-09)
-                runBlocking { preferensiSesi.perbaruiAccessToken(tokenBaru) }
+                runBlocking { preferensiSesi.editAccessToken(tokenBaru) }
                 return response.request.newBuilder()
                     .header("Authorization", "Bearer $tokenBaru")
                     .build()
