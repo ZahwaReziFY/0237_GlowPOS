@@ -31,7 +31,7 @@ class PreferensiSesi(private val context: Context) {
 
     // Baca token dari DataStore ke memori, dipanggil saat aplikasi dibuka (AUTH-11).
     // Mengembalikan access token, atau null jika belum login
-    suspend fun muatSesi(): String? {
+    suspend fun loadSesi(): String? {
         val data = context.dataStoreSesi.data.first()
         accessTokenSaatIni = data[KUNCI_ACCESS_TOKEN]
         refreshTokenSaatIni = data[KUNCI_REFRESH_TOKEN]
@@ -49,7 +49,7 @@ class PreferensiSesi(private val context: Context) {
     }
 
     // Simpan access token baru hasil refresh otomatis (AUTH-09)
-    suspend fun perbaruiAccessToken(accessToken: String) {
+    suspend fun editAccessToken(accessToken: String) {
         accessTokenSaatIni = accessToken
         context.dataStoreSesi.edit {
             it[KUNCI_ACCESS_TOKEN] = accessToken
