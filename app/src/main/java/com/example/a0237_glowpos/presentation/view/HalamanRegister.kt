@@ -24,24 +24,24 @@ import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.presentation.viewmodel.DetailRegister
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.RegisterViewModel
-import com.example.a0237_glowpos.presentation.viewmodel.StatusRegister
+import com.example.a0237_glowpos.presentation.viewmodel.StatusUiRegister
 import com.example.a0237_glowpos.presentation.viewmodel.UIStateRegister
 
 // Halaman 3: Register (SRS Tabel 3)
 @Composable
 fun RegisterScreen(
-    onRegisterSukses: () -> Unit,
-    onKembali: () -> Unit,
+    navigateToLogin: () -> Unit,
+    navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val statusRegister = viewModel.statusRegister
+    val statusUiRegister = viewModel.statusUiRegister
 
     // Registrasi berhasil -> kembali ke Login dengan pesan "Registrasi berhasil, silakan login"
-    LaunchedEffect(statusRegister) {
-        if (statusRegister is StatusRegister.Sukses) {
+    LaunchedEffect(statusUiRegister) {
+        if (statusUiRegister is StatusUiRegister.Success) {
             viewModel.resetStatus()
-            onRegisterSukses()
+            navigateToLogin()
         }
     }
 
@@ -49,7 +49,7 @@ fun RegisterScreen(
         topBar = {
             TopBarKembali(
                 judul = stringResource(R.string.judul_register),
-                onKembali = onKembali,
+                navigateUp = navigateBack,
                 modifier = Modifier.statusBarsPadding()
             )
         },
@@ -58,7 +58,7 @@ fun RegisterScreen(
     ) { innerPadding ->
         FormRegister(
             uiStateRegister = viewModel.uiStateRegister,
-            statusRegister = statusRegister,
+            statusUiRegister = statusUiRegister,
             onValueChange = viewModel::updateUiState,
             onDaftarClick = viewModel::register,
             modifier = Modifier.padding(innerPadding)
@@ -69,14 +69,14 @@ fun RegisterScreen(
 @Composable
 fun FormRegister(
     uiStateRegister: UIStateRegister,
-    statusRegister: StatusRegister,
+    statusUiRegister: StatusUiRegister,
     onValueChange: (DetailRegister) -> Unit,
     onDaftarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val detail = uiStateRegister.detailRegister
     val error = uiStateRegister.errorRegister
-    val sedangMemuat = statusRegister is StatusRegister.Loading
+    val sedangMemuat = statusUiRegister is StatusUiRegister.Loading
     val jarak = dimensionResource(R.dimen.padding_medium)
 
     Column(
@@ -141,9 +141,9 @@ fun FormRegister(
             )
 
             // Error umum dari server, contoh "Tidak dapat terhubung ke server"
-            if (statusRegister is StatusRegister.Error) {
+            if (statusUiRegister is StatusUiRegister.Error) {
                 Text(
-                    text = statusRegister.pesan,
+                    text = statusUiRegister.pesan,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
