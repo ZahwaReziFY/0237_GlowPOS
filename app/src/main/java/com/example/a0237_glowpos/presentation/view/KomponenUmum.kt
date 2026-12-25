@@ -56,7 +56,7 @@ import com.example.a0237_glowpos.R
 @Composable
 fun TopBarKembali(
     judul: String,
-    onKembali: () -> Unit,
+    navigateUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -74,7 +74,7 @@ fun TopBarKembali(
             shadowElevation = 2.dp,
             modifier = Modifier.size(40.dp)
         ) {
-            IconButton(onClick = onKembali) {
+            IconButton(onClick = navigateUp) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.kembali)
