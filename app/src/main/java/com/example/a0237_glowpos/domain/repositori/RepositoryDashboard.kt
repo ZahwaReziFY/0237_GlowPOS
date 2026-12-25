@@ -6,5 +6,5 @@ import com.example.a0237_glowpos.domain.model.RingkasanDashboard
 interface RepositoryDashboard {
 
     // DSB-01, DSB-02: omzet dan transaksi hari ini, serta produk stok menipis
-    suspend fun ambilDashboard(): Result<RingkasanDashboard>
+    suspend fun getDataDashboard(): RingkasanDashboard
 }
