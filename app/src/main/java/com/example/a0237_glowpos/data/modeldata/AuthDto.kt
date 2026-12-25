@@ -54,7 +54,7 @@ data class PenggunaDto(
 )
 
 // Mengubah data dari API (lapisan data) menjadi model domain
-fun PenggunaDto.keDomain() = Pengguna(
+fun PenggunaDto.toPengguna() = Pengguna(
     id = id,
     namaOwner = namaOwner,
     namaToko = namaToko,
