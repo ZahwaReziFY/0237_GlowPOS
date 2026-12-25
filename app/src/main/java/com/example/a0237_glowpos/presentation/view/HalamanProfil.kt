@@ -41,33 +41,33 @@ import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.domain.model.Pengguna
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.ProfilViewModel
-import com.example.a0237_glowpos.presentation.viewmodel.StatusLogout
-import com.example.a0237_glowpos.presentation.viewmodel.StatusProfil
+import com.example.a0237_glowpos.presentation.viewmodel.StatusUiLogout
+import com.example.a0237_glowpos.presentation.viewmodel.StatusUiProfil
 
 // Halaman 19: Profil (SRS Tabel 3, AUTH-12, AUTH-13)
 @Composable
 fun ProfilScreen(
-    onKembali: () -> Unit,
-    onLogoutSukses: () -> Unit,
+    navigateBack: () -> Unit,
+    navigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfilViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val statusLogout = viewModel.statusLogout
+    val statusUiLogout = viewModel.statusUiLogout
     val snackbarHostState = remember { SnackbarHostState() }
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(statusLogout) {
-        when (statusLogout) {
+    LaunchedEffect(statusUiLogout) {
+        when (statusUiLogout) {
             // Logout berhasil -> kembali ke Login (AUTH-12)
-            is StatusLogout.Sukses -> {
+            is StatusUiLogout.Success -> {
                 tampilDialogLogout = false
                 viewModel.resetStatusLogout()
-                onLogoutSukses()
+                navigateToLogin()
             }
             // Gagal, contoh server tidak bisa dihubungi -> tampilkan dengan snackbar
-            is StatusLogout.Error -> {
+            is StatusUiLogout.Error -> {
                 tampilDialogLogout = false
-                snackbarHostState.showSnackbar(statusLogout.pesan)
+                snackbarHostState.showSnackbar(statusUiLogout.pesan)
                 viewModel.resetStatusLogout()
             }
             else -> Unit
@@ -78,7 +78,7 @@ fun ProfilScreen(
         topBar = {
             TopBarKembali(
                 judul = stringResource(R.string.judul_profil),
-                onKembali = onKembali,
+                navigateUp = navigateBack,
                 modifier = Modifier.statusBarsPadding()
             )
         },
@@ -86,14 +86,14 @@ fun ProfilScreen(
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
-        when (val status = viewModel.statusProfil) {
-            is StatusProfil.Loading -> TampilanMemuat(Modifier.padding(innerPadding))
-            is StatusProfil.Error -> TampilanGagal(
+        when (val status = viewModel.statusUiProfil) {
+            is StatusUiProfil.Loading -> TampilanMemuat(Modifier.padding(innerPadding))
+            is StatusUiProfil.Error -> TampilanGagal(
                 pesan = status.pesan,
-                onCobaLagi = viewModel::muatProfil,
+                onCobaLagi = viewModel::loadProfil,
                 modifier = Modifier.padding(innerPadding)
             )
-            is StatusProfil.Sukses -> IsiProfil(
+            is StatusUiProfil.Success -> IsiProfil(
                 pengguna = status.pengguna,
                 onLogoutClick = { tampilDialogLogout = true },
                 modifier = Modifier.padding(innerPadding)
@@ -107,7 +107,7 @@ fun ProfilScreen(
             pesan = stringResource(R.string.tanya_logout),
             onYa = viewModel::logout,
             onBatal = { tampilDialogLogout = false },
-            sedangMemuat = statusLogout is StatusLogout.Loading
+            sedangMemuat = statusUiLogout is StatusUiLogout.Loading
         )
     }
 }
