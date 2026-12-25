@@ -8,60 +8,68 @@ import androidx.lifecycle.viewModelScope
 import com.example.a0237_glowpos.domain.model.Pengguna
 import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 // Status memuat profil (AUTH-13, UMUM-02, UMUM-04)
-sealed interface StatusProfil {
-    object Loading : StatusProfil
-    data class Sukses(val pengguna: Pengguna) : StatusProfil
-    data class Error(val pesan: String) : StatusProfil
+sealed interface StatusUiProfil {
+    data class Success(val pengguna: Pengguna) : StatusUiProfil
+    data class Error(val pesan: String) : StatusUiProfil
+    object Loading : StatusUiProfil
 }
 
 // Status logout (AUTH-12)
-sealed interface StatusLogout {
-    object Idle : StatusLogout
-    object Loading : StatusLogout
-    object Sukses : StatusLogout
-    data class Error(val pesan: String) : StatusLogout
+sealed interface StatusUiLogout {
+    object Idle : StatusUiLogout
+    object Loading : StatusUiLogout
+    object Success : StatusUiLogout
+    data class Error(val pesan: String) : StatusUiLogout
 }
 
 class ProfilViewModel(private val repositoryAuth: RepositoryAuth) : ViewModel() {
 
-    var statusProfil: StatusProfil by mutableStateOf(StatusProfil.Loading)
+    var statusUiProfil: StatusUiProfil by mutableStateOf(StatusUiProfil.Loading)
         private set
 
-    var statusLogout: StatusLogout by mutableStateOf(StatusLogout.Idle)
+    var statusUiLogout: StatusUiLogout by mutableStateOf(StatusUiLogout.Idle)
         private set
 
     init {
-        muatProfil()
+        loadProfil()
     }
 
     // AUTH-13: ambil nama owner, nama toko, dan email dari server.
     // Dipanggil lagi oleh tombol "Coba Lagi" jika server tidak bisa dihubungi
-    fun muatProfil() {
+    fun loadProfil() {
         viewModelScope.launch {
-            statusProfil = StatusProfil.Loading
-            statusProfil = repositoryAuth.profil().fold(
-                onSuccess = { StatusProfil.Sukses(it) },
-                onFailure = { StatusProfil.Error(it.message ?: "Terjadi kesalahan") }
-            )
+            statusUiProfil = StatusUiProfil.Loading
+            statusUiProfil = try {
+                StatusUiProfil.Success(repositoryAuth.getProfil())
+            } catch (e: IOException) {
+                StatusUiProfil.Error(PESAN_GAGAL_TERHUBUNG)
+            } catch (e: Exception) {
+                StatusUiProfil.Error(e.message ?: PESAN_ERROR_UMUM)
+            }
         }
     }
 
     // AUTH-12: dipanggil setelah pemilik menekan "Ya" di dialog konfirmasi
     fun logout() {
-        if (statusLogout is StatusLogout.Loading) return
+        if (statusUiLogout is StatusUiLogout.Loading) return
 
         viewModelScope.launch {
-            statusLogout = StatusLogout.Loading
-            statusLogout = repositoryAuth.logout().fold(
-                onSuccess = { StatusLogout.Sukses },
-                onFailure = { StatusLogout.Error(it.message ?: "Terjadi kesalahan") }
-            )
+            statusUiLogout = StatusUiLogout.Loading
+            statusUiLogout = try {
+                repositoryAuth.postLogout()
+                StatusUiLogout.Success
+            } catch (e: IOException) {
+                StatusUiLogout.Error(PESAN_GAGAL_TERHUBUNG)
+            } catch (e: Exception) {
+                StatusUiLogout.Error(e.message ?: PESAN_ERROR_UMUM)
+            }
         }
     }
 
     fun resetStatusLogout() {
-        statusLogout = StatusLogout.Idle
+        statusUiLogout = StatusUiLogout.Idle
     }
 }
