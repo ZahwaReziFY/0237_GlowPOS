@@ -26,7 +26,7 @@ import com.example.a0237_glowpos.R
 // isi omzet dan stok menipis (DSB-01, DSB-02, DSB-04) menyusul
 @Composable
 fun BerandaScreen(
-    onKeProfil: () -> Unit,
+    navigateToProfil: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -36,7 +36,7 @@ fun BerandaScreen(
     ) {
         // Ikon untuk membuka halaman Profil (DSB-03)
         IconButton(
-            onClick = onKeProfil,
+            onClick = navigateToProfil,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
