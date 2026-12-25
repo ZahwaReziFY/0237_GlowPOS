@@ -36,23 +36,23 @@ import com.example.a0237_glowpos.presentation.theme.RoseGold
 import com.example.a0237_glowpos.presentation.theme.White
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.SplashViewModel
-import com.example.a0237_glowpos.presentation.viewmodel.TujuanSplash
+import com.example.a0237_glowpos.presentation.viewmodel.StatusUiSplash
 
 // Halaman 1: Splash, memeriksa token lalu membuka Beranda atau Login (SRS Tabel 3, AUTH-11)
 @Composable
 fun SplashScreen(
-    onKeBeranda: () -> Unit,
-    onKeLogin: () -> Unit,
+    navigateToBeranda: () -> Unit,
+    navigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SplashViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val tujuan = viewModel.tujuan
+    val statusUiSplash = viewModel.statusUiSplash
 
-    LaunchedEffect(tujuan) {
-        when (tujuan) {
-            TujuanSplash.Beranda -> onKeBeranda()
-            TujuanSplash.Login -> onKeLogin()
-            TujuanSplash.Memeriksa -> Unit
+    LaunchedEffect(statusUiSplash) {
+        when (statusUiSplash) {
+            StatusUiSplash.Beranda -> navigateToBeranda()
+            StatusUiSplash.Login -> navigateToLogin()
+            StatusUiSplash.Loading -> Unit
         }
     }
 
