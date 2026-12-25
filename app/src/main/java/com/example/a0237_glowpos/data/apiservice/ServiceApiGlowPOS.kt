@@ -1,6 +1,7 @@
 package com.example.a0237_glowpos.data.apiservice
 
 import com.example.a0237_glowpos.data.modeldata.AccessTokenDto
+import com.example.a0237_glowpos.data.modeldata.DashboardDto
 import com.example.a0237_glowpos.data.modeldata.PenggunaDto
 import com.example.a0237_glowpos.data.modeldata.RequestLogin
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
@@ -39,4 +40,10 @@ interface ServiceApiGlowPOS {
     // Mengambil profil owner yang sedang login (AUTH-13)
     @GET("auth/profil")
     suspend fun profil(): Response<ResponseApi<PenggunaDto>>
+
+    // ---------- Dashboard ----------
+
+    // Omzet dan transaksi hari ini, serta produk stok menipis (DSB-01, DSB-02)
+    @GET("dashboard")
+    suspend fun dashboard(): Response<ResponseApi<DashboardDto>>
 }
