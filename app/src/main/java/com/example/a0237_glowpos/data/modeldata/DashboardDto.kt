@@ -25,13 +25,13 @@ data class StokMenipisDto(
 )
 
 // Mengubah data dari API (lapisan data) menjadi model domain
-fun DashboardDto.keDomain() = RingkasanDashboard(
+fun DashboardDto.toRingkasanDashboard() = RingkasanDashboard(
     omzetHariIni = omzetHariIni,
     jumlahTransaksiHariIni = jumlahTransaksiHariIni,
-    stokMenipis = stokMenipis.map { it.keDomain() }
+    stokMenipis = stokMenipis.map { it.toProdukStokMenipis() }
 )
 
-fun StokMenipisDto.keDomain() = ProdukStokMenipis(
+fun StokMenipisDto.toProdukStokMenipis() = ProdukStokMenipis(
     id = id,
     namaProduk = namaProduk,
     merek = merek,
