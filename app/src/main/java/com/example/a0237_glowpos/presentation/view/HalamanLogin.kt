@@ -28,20 +28,20 @@ import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.presentation.viewmodel.DetailLogin
 import com.example.a0237_glowpos.presentation.viewmodel.LoginViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
-import com.example.a0237_glowpos.presentation.viewmodel.StatusLogin
+import com.example.a0237_glowpos.presentation.viewmodel.StatusUiLogin
 import com.example.a0237_glowpos.presentation.viewmodel.UIStateLogin
 
 // Halaman 2: Login (SRS Tabel 3)
 @Composable
 fun LoginScreen(
-    onLoginSukses: () -> Unit,
-    onKeRegister: () -> Unit,
+    navigateToBeranda: () -> Unit,
+    navigateToRegister: () -> Unit,
     modifier: Modifier = Modifier,
     // Pesan snackbar saat halaman dibuka, contoh "Sesi berakhir, silakan login kembali"
     pesanAwal: String? = null,
     viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val statusLogin = viewModel.statusLogin
+    val statusUiLogin = viewModel.statusUiLogin
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Tampilkan pesan awal dengan snackbar (SRS 4.1)
@@ -50,10 +50,10 @@ fun LoginScreen(
     }
 
     // Login berhasil -> buka Beranda
-    LaunchedEffect(statusLogin) {
-        if (statusLogin is StatusLogin.Sukses) {
+    LaunchedEffect(statusUiLogin) {
+        if (statusUiLogin is StatusUiLogin.Success) {
             viewModel.resetStatus()
-            onLoginSukses()
+            navigateToBeranda()
         }
     }
 
@@ -64,10 +64,10 @@ fun LoginScreen(
     ) { innerPadding ->
         FormLogin(
             uiStateLogin = viewModel.uiStateLogin,
-            statusLogin = statusLogin,
+            statusUiLogin = statusUiLogin,
             onValueChange = viewModel::updateUiState,
             onLoginClick = viewModel::login,
-            onKeRegister = onKeRegister,
+            navigateToRegister = navigateToRegister,
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -76,14 +76,14 @@ fun LoginScreen(
 @Composable
 fun FormLogin(
     uiStateLogin: UIStateLogin,
-    statusLogin: StatusLogin,
+    statusUiLogin: StatusUiLogin,
     onValueChange: (DetailLogin) -> Unit,
     onLoginClick: () -> Unit,
-    onKeRegister: () -> Unit,
+    navigateToRegister: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val detail = uiStateLogin.detailLogin
-    val sedangMemuat = statusLogin is StatusLogin.Loading
+    val sedangMemuat = statusUiLogin is StatusUiLogin.Loading
 
     Column(
         modifier = modifier
@@ -118,9 +118,9 @@ fun FormLogin(
             )
 
             // AUTH-07: "Email atau password salah" atau "Tidak dapat terhubung ke server"
-            if (statusLogin is StatusLogin.Error) {
+            if (statusUiLogin is StatusUiLogin.Error) {
                 Text(
-                    text = statusLogin.pesan,
+                    text = statusUiLogin.pesan,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
@@ -138,7 +138,7 @@ fun FormLogin(
             sedangMemuat = sedangMemuat
         )
 
-        TextButton(onClick = onKeRegister, enabled = !sedangMemuat) {
+        TextButton(onClick = navigateToRegister, enabled = !sedangMemuat) {
             Text(
                 text = stringResource(R.string.belum_punya_akun),
                 style = MaterialTheme.typography.labelLarge,
