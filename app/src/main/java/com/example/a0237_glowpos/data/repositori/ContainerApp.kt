@@ -7,6 +7,11 @@ import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import com.example.a0237_glowpos.domain.repositori.RepositoryDashboard
 import com.example.a0237_glowpos.domain.repositori.RepositoryKategori
+import com.example.a0237_glowpos.domain.repositori.RepositoryProduk
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -30,6 +35,11 @@ interface ContainerApp {
     val repositoryAuth: RepositoryAuth
     val repositoryDashboard: RepositoryDashboard
     val repositoryKategori: RepositoryKategori
+    val repositoryProduk: RepositoryProduk
+
+    // Klien HTTP yang sama dengan Retrofit, dipakai Coil untuk memuat foto produk
+    // dengan header Authorization (foto hanya bisa dibuka setelah login)
+    val okHttpClient: OkHttpClient
 
     // Dikirim saat refresh token tidak berlaku lagi (AUTH-10),
     // supaya aplikasi kembali ke halaman Login
@@ -162,6 +172,8 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
+    override val okHttpClient: OkHttpClient get() = klien
+
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
         .addConverterFactory(konverterJson)
@@ -184,13 +196,27 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     override val repositoryKategori: RepositoryKategori by lazy {
         JaringanRepositoryKategori(serviceApi)
     }
+
+    override val repositoryProduk: RepositoryProduk by lazy {
+        JaringanRepositoryProduk(serviceApi, baseUrl)
+    }
 }
 
-class AplikasiGlowPOS : Application() {
+class AplikasiGlowPOS : Application(), SingletonImageLoader.Factory {
     lateinit var container: ContainerApp
 
     override fun onCreate() {
         super.onCreate()
         container = DefaultContainerApp(this)
+    }
+
+    // Coil memakai OkHttp dari container, jadi request foto produk
+    // ikut membawa access token (GET /api/uploads/:namafile wajib login)
+    override fun newImageLoader(context: PlatformContext): ImageLoader {
+        return ImageLoader.Builder(context)
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { container.okHttpClient }))
+            }
+            .build()
     }
 }
