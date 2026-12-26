@@ -15,7 +15,9 @@ import androidx.navigation.navArgument
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormKategori
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKasir
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKategori
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLaporan
@@ -27,10 +29,13 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
+import com.example.a0237_glowpos.presentation.view.DetailProdukScreen
 import com.example.a0237_glowpos.presentation.view.FormKategoriScreen
+import com.example.a0237_glowpos.presentation.view.FormProdukScreen
 import com.example.a0237_glowpos.presentation.view.HalamanMenuSementara
 import com.example.a0237_glowpos.presentation.view.KategoriScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
+import com.example.a0237_glowpos.presentation.view.ProdukScreen
 import com.example.a0237_glowpos.presentation.view.ProfilScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
 import com.example.a0237_glowpos.presentation.view.SplashScreen
@@ -166,16 +171,60 @@ fun HostNavigasi(
         }
 
         // ---------- MENU UTAMA LAIN (sementara, diganti saat halamannya dibuat) ----------
-        listOf(DestinasiProduk, DestinasiKasir, DestinasiNota, DestinasiLaporan).forEach { menu ->
+        listOf(DestinasiKasir, DestinasiNota, DestinasiLaporan).forEach { menu ->
             composable(menu.route) {
                 HalamanMenuSementara(
                     menuAktif = menu,
-                    navigateToMenu = { navController.keMenuUtama(it) },
-                    navigateToKategori = if (menu == DestinasiProduk) {
-                        { navController.navigate(DestinasiKategori.route) }
-                    } else null
+                    navigateToMenu = { navController.keMenuUtama(it) }
                 )
             }
+        }
+
+        // ---------- PRODUK ----------
+        composable(DestinasiProduk.route) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            ProdukScreen(
+                navigateToItemEntry = { navController.navigate(DestinasiFormProduk.route) },
+                navigateToItemDetail = { navController.navigate("${DestinasiDetailProduk.route}/$it") },
+                // Tautan ke Daftar Kategori (SRS Tabel 3 no. 7)
+                navigateToKategori = { navController.navigate(DestinasiKategori.route) },
+                navigateToMenu = { navController.keMenuUtama(it) },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        composable(
+            DestinasiDetailProduk.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailProduk.itemIdArg) { type = NavType.StringType })
+        ) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            DetailProdukScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateToEditItem = { navController.navigate("${DestinasiFormProduk.route}/$it") },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        // Form Produk untuk tambah (tanpa id)
+        composable(DestinasiFormProduk.route) {
+            FormProdukScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
+                navigateToKategori = { navController.navigate(DestinasiKategori.route) }
+            )
+        }
+
+        // Form Produk untuk edit (dengan id)
+        composable(
+            DestinasiFormProduk.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiFormProduk.itemIdArg) { type = NavType.StringType })
+        ) {
+            FormProdukScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
+                navigateToKategori = { navController.navigate(DestinasiKategori.route) }
+            )
         }
 
         // ---------- KATEGORI ----------
