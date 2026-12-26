@@ -19,6 +19,19 @@
     <string name="merek_dan_stok">%1$s · Stok %2$d</string>
     <string name="halaman_belum_dibuat">Halaman ini sedang dibuat</string>
 
+    <!-- Kategori (KAT-01 s.d. KAT-05, prototype Figma) -->
+    <string name="judul_kategori">Kategori</string>
+    <string name="judul_form_kategori">Form Kategori</string>
+    <string name="label_nama_kategori">Nama kategori</string>
+    <string name="label_deskripsi">Deskripsi</string>
+    <string name="cari_kategori">Cari kategori</string>
+    <string name="jumlah_produk">%1$d produk</string>
+    <string name="belum_ada_kategori">Belum ada kategori</string>
+    <string name="kategori_tidak_ditemukan">Kategori tidak ditemukan</string>
+    <string name="tanya_hapus_kategori">Hapus kategori ini?</string>
+    <string name="kategori_ditambahkan">Kategori berhasil ditambahkan</string>
+    <string name="kategori_diubah">Kategori berhasil diubah</string>
+
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
     <string name="judul_register">Daftar</string>
