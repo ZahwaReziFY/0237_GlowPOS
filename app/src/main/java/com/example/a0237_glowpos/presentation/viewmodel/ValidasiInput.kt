@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import com.example.a0237_glowpos.domain.model.Kategori
+
 // ===================== STATE FORM LOGIN =====================
 
 // Isi kolom form Login
@@ -106,3 +108,44 @@ fun DetailRegister.toUIStateRegister(): UIStateRegister {
                 password.isNotEmpty() && konfirmasiPassword.isNotEmpty() && !error.adaError
     )
 }
+
+// ===================== STATE FORM KATEGORI =====================
+
+// Isi kolom Form Kategori (KAT-01, KAT-03)
+data class DetailKategori(
+    val namaKategori: String = "",
+    val deskripsi: String = ""
+)
+
+// Pesan error di bawah setiap kolom (UMUM-05)
+data class ErrorKategori(
+    val namaKategori: String? = null,
+    val deskripsi: String? = null
+)
+
+data class UIStateKategori(
+    val detailKategori: DetailKategori = DetailKategori(),
+    val errorKategori: ErrorKategori = ErrorKategori(),
+    val isEntryValid: Boolean = false
+)
+
+// KAT-01: nama wajib, maksimal 50 karakter; deskripsi opsional, maksimal 255 karakter.
+// "Kategori sudah ada" dicek oleh server
+fun DetailKategori.toUIStateKategori(): UIStateKategori {
+    val nama = namaKategori.trim()
+    val error = ErrorKategori(
+        namaKategori = if (nama.length > 50) "Nama kategori maksimal 50 karakter" else null,
+        deskripsi = if (deskripsi.trim().length > 255) "Deskripsi maksimal 255 karakter" else null
+    )
+    return UIStateKategori(
+        detailKategori = this,
+        errorKategori = error,
+        // Tombol "Simpan" aktif jika nama terisi dan tidak ada error
+        isEntryValid = nama.isNotEmpty() && error.namaKategori == null && error.deskripsi == null
+    )
+}
+
+fun Kategori.toDetailKategori(): DetailKategori = DetailKategori(
+    namaKategori = namaKategori,
+    deskripsi = deskripsi ?: ""
+)
