@@ -8,6 +8,17 @@
     <string name="menu_nota">Nota</string>
     <string name="menu_laporan">Laporan</string>
 
+    <!-- Dashboard / Beranda (DSB-01, DSB-02, prototype Figma) -->
+    <string name="halo_owner">Halo, Owner</string>
+    <string name="omzet_hari_ini">Total omzet hari ini</string>
+    <string name="transaksi_hari_ini">Jumlah transaksi hari ini</string>
+    <string name="judul_stok_menipis">Stok menipis</string>
+    <string name="label_stok_menipis">Stok menipis</string>
+    <string name="label_stok_habis">Stok habis</string>
+    <string name="semua_stok_aman">Semua stok aman</string>
+    <string name="merek_dan_stok">%1$s · Stok %2$d</string>
+    <string name="halaman_belum_dibuat">Halaman ini sedang dibuat</string>
+
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
     <string name="judul_register">Daftar</string>
