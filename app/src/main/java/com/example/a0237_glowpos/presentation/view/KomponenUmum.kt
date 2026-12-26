@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -30,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -342,7 +344,8 @@ fun DialogKonfirmasi(
 fun HalamanMenuSementara(
     menuAktif: DestinasiNavigasi,
     navigateToMenu: (DestinasiNavigasi) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    navigateToKategori: (() -> Unit)? = null
 ) {
     Scaffold(
         bottomBar = { BottomNavigasiBar(menuAktif = menuAktif, navigateToMenu = navigateToMenu) },
@@ -366,6 +369,63 @@ fun HalamanMenuSementara(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            // Sementara: tautan ke Daftar Kategori dari menu Produk (SRS Tabel 3 no. 7)
+            if (navigateToKategori != null) {
+                TextButton(onClick = navigateToKategori) {
+                    Text(stringResource(R.string.judul_kategori))
+                }
+            }
         }
+    }
+}
+
+// ===================== KOLOM PENCARIAN =====================
+// Kolom cari dengan ikon kaca pembesar (prototype Figma), dipakai di
+// Kategori, Produk, Kasir, Nota, dan Laporan
+@Composable
+fun KolomCari(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = null) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_sedang)),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+// ===================== DAFTAR KOSONG =====================
+// Pesan singkat saat daftar kosong atau pencarian tidak ditemukan (UMUM-03)
+@Composable
+fun TampilanKosong(
+    pesan: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(dimensionResource(R.dimen.padding_large)),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = pesan,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
