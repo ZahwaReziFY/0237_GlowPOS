@@ -13,11 +13,17 @@ import androidx.navigation.compose.rememberNavController
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKasir
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLogin
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNota
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
+import com.example.a0237_glowpos.presentation.view.HalamanMenuSementara
 import com.example.a0237_glowpos.presentation.view.LoginScreen
 import com.example.a0237_glowpos.presentation.view.ProfilScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
@@ -57,6 +63,16 @@ private fun NavHostController.keLogin(pesan: String? = null) {
     }
     if (pesan != null) {
         currentBackStackEntry?.savedStateHandle?.set(KUNCI_PESAN_LOGIN, pesan)
+    }
+}
+
+// Pindah antarmenu bottom navigation bar (UMUM-01). Beranda selalu menjadi
+// halaman paling bawah, jadi tombol Back dari menu lain kembali ke Beranda
+private fun NavHostController.keMenuUtama(menu: DestinasiNavigasi) {
+    navigate(menu.route) {
+        popUpTo(DestinasiBeranda.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
@@ -126,8 +142,21 @@ fun HostNavigasi(
         // ---------- BERANDA ----------
         composable(DestinasiBeranda.route) {
             BerandaScreen(
-                navigateToProfil = { navController.navigate(DestinasiProfil.route) }
+                navigateToProfil = { navController.navigate(DestinasiProfil.route) },
+                // Tombol pintas "Kasir" (DSB-03)
+                navigateToKasir = { navController.keMenuUtama(DestinasiKasir) },
+                navigateToMenu = { navController.keMenuUtama(it) }
             )
+        }
+
+        // ---------- MENU UTAMA LAIN (sementara, diganti saat halamannya dibuat) ----------
+        listOf(DestinasiProduk, DestinasiKasir, DestinasiNota, DestinasiLaporan).forEach { menu ->
+            composable(menu.route) {
+                HalamanMenuSementara(
+                    menuAktif = menu,
+                    navigateToMenu = { navController.keMenuUtama(it) }
+                )
+            }
         }
 
         // ---------- PROFIL ----------
