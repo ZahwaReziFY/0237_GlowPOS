@@ -1,6 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -31,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -338,14 +339,13 @@ fun DialogKonfirmasi(
 }
 
 // ===================== HALAMAN MENU SEMENTARA =====================
-// Sementara dipakai untuk menu Produk, Kasir, Nota, dan Laporan supaya bottom
+// Sementara dipakai untuk menu Kasir, Nota, dan Laporan supaya bottom
 // navigation bar sudah bisa dicoba. Diganti satu per satu saat halamannya dibuat
 @Composable
 fun HalamanMenuSementara(
     menuAktif: DestinasiNavigasi,
     navigateToMenu: (DestinasiNavigasi) -> Unit,
-    modifier: Modifier = Modifier,
-    navigateToKategori: (() -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     Scaffold(
         bottomBar = { BottomNavigasiBar(menuAktif = menuAktif, navigateToMenu = navigateToMenu) },
@@ -369,12 +369,6 @@ fun HalamanMenuSementara(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            // Sementara: tautan ke Daftar Kategori dari menu Produk (SRS Tabel 3 no. 7)
-            if (navigateToKategori != null) {
-                TextButton(onClick = navigateToKategori) {
-                    Text(stringResource(R.string.judul_kategori))
-                }
-            }
         }
     }
 }
@@ -426,6 +420,44 @@ fun TampilanKosong(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+// ===================== BADGE =====================
+// Label kecil berbentuk kapsul, contoh badge kategori, "Stok menipis",
+// dan "Stok habis" (PRD-04, prototype Figma)
+@Composable
+fun BadgeLabel(
+    teks: String,
+    warnaLatar: Color,
+    warnaTeks: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .background(color = warnaLatar, shape = CircleShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(text = teks, style = MaterialTheme.typography.labelMedium, color = warnaTeks)
+    }
+}
+
+// Badge stok: 0 -> "Stok habis", 1–5 -> "Stok menipis", di atas 5 tidak ada badge (PRD-04)
+@Composable
+fun BadgeStok(stok: Int, modifier: Modifier = Modifier) {
+    when {
+        stok == 0 -> BadgeLabel(
+            teks = stringResource(R.string.label_stok_habis),
+            warnaLatar = MaterialTheme.colorScheme.error,
+            warnaTeks = MaterialTheme.colorScheme.onError,
+            modifier = modifier
+        )
+        stok <= 5 -> BadgeLabel(
+            teks = stringResource(R.string.label_stok_menipis),
+            warnaLatar = MaterialTheme.colorScheme.tertiary,
+            warnaTeks = MaterialTheme.colorScheme.onTertiary,
+            modifier = modifier
         )
     }
 }
