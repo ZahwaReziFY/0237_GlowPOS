@@ -25,5 +25,8 @@ object PenyediaViewModel {
         initializer {
             ProfilViewModel(aplikasiGlowPOS().container.repositoryAuth)
         }
+        initializer {
+            BerandaViewModel(aplikasiGlowPOS().container.repositoryDashboard)
+        }
     }
 }
