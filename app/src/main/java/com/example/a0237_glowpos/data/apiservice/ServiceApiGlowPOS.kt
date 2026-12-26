@@ -4,17 +4,22 @@ import com.example.a0237_glowpos.data.modeldata.AccessTokenDto
 import com.example.a0237_glowpos.data.modeldata.DashboardDto
 import com.example.a0237_glowpos.data.modeldata.KategoriDto
 import com.example.a0237_glowpos.data.modeldata.PenggunaDto
+import com.example.a0237_glowpos.data.modeldata.ProdukDto
 import com.example.a0237_glowpos.data.modeldata.RequestKategori
 import com.example.a0237_glowpos.data.modeldata.RequestLogin
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.data.modeldata.RequestRegister
 import com.example.a0237_glowpos.data.modeldata.ResponseApi
 import com.example.a0237_glowpos.data.modeldata.TokenLoginDto
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -77,4 +82,50 @@ interface ServiceApiGlowPOS {
     // Menghapus kategori (KAT-04)
     @DELETE("kategori/{id}")
     suspend fun deleteKategori(@Path("id") id: Int): Response<ResponseApi<Unit>>
+
+    // ---------- Produk ----------
+
+    // Daftar produk, pencarian nama/merek, dan filter kategori (PRD-04, PRD-08)
+    @GET("produk")
+    suspend fun getProduk(
+        @Query("cari") cari: String?,
+        @Query("kategori_id") kategoriId: Int?
+    ): Response<ResponseApi<List<ProdukDto>>>
+
+    // Detail satu produk (PRD-05)
+    @GET("produk/{id}")
+    suspend fun getSatuProduk(@Path("id") id: Int): Response<ResponseApi<ProdukDto>>
+
+    // Menambah produk dengan foto opsional (PRD-01, PRD-03)
+    @Multipart
+    @POST("produk")
+    suspend fun postProduk(
+        @Part("nama_produk") namaProduk: RequestBody,
+        @Part("merek") merek: RequestBody,
+        @Part("kategori_id") kategoriId: RequestBody,
+        @Part("ukuran") ukuran: RequestBody,
+        @Part("harga_modal") hargaModal: RequestBody,
+        @Part("harga_jual") hargaJual: RequestBody,
+        @Part("stok") stok: RequestBody,
+        @Part foto: MultipartBody.Part?
+    ): Response<ResponseApi<ProdukDto>>
+
+    // Mengubah produk, foto baru opsional (PRD-06)
+    @Multipart
+    @PUT("produk/{id}")
+    suspend fun putProduk(
+        @Path("id") id: Int,
+        @Part("nama_produk") namaProduk: RequestBody,
+        @Part("merek") merek: RequestBody,
+        @Part("kategori_id") kategoriId: RequestBody,
+        @Part("ukuran") ukuran: RequestBody,
+        @Part("harga_modal") hargaModal: RequestBody,
+        @Part("harga_jual") hargaJual: RequestBody,
+        @Part("stok") stok: RequestBody,
+        @Part foto: MultipartBody.Part?
+    ): Response<ResponseApi<ProdukDto>>
+
+    // Menghapus produk (PRD-07)
+    @DELETE("produk/{id}")
+    suspend fun deleteProduk(@Path("id") id: Int): Response<ResponseApi<Unit>>
 }
