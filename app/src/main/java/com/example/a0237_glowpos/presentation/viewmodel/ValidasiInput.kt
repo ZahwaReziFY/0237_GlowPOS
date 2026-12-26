@@ -1,6 +1,8 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import com.example.a0237_glowpos.domain.model.InputProduk
 import com.example.a0237_glowpos.domain.model.Kategori
+import com.example.a0237_glowpos.domain.model.Produk
 
 // ===================== STATE FORM LOGIN =====================
 
@@ -148,4 +150,93 @@ fun DetailKategori.toUIStateKategori(): UIStateKategori {
 fun Kategori.toDetailKategori(): DetailKategori = DetailKategori(
     namaKategori = namaKategori,
     deskripsi = deskripsi ?: ""
+)
+
+// ===================== STATE FORM PRODUK =====================
+
+// Isi kolom Form Produk (PRD-01). Harga dan stok disimpan sebagai teks
+// karena diketik di kolom isian
+data class DetailProduk(
+    val namaProduk: String = "",
+    val merek: String = "",
+    val kategoriId: Int? = null,
+    val ukuran: String = "",
+    val hargaModal: String = "",
+    val hargaJual: String = "",
+    val stok: String = ""
+)
+
+// Pesan error di bawah setiap kolom (UMUM-05)
+data class ErrorProduk(
+    val namaProduk: String? = null,
+    val merek: String? = null,
+    val ukuran: String? = null,
+    val hargaModal: String? = null,
+    val hargaJual: String? = null,
+    val stok: String? = null
+) {
+    val adaError: Boolean
+        get() = listOf(namaProduk, merek, ukuran, hargaModal, hargaJual, stok).any { it != null }
+}
+
+data class UIStateProduk(
+    val detailProduk: DetailProduk = DetailProduk(),
+    val errorProduk: ErrorProduk = ErrorProduk(),
+    val isEntryValid: Boolean = false
+)
+
+// Aturan sama dengan PRD-01 dan validasi di backend
+fun DetailProduk.toUIStateProduk(): UIStateProduk {
+    val nama = namaProduk.trim()
+    val mrk = merek.trim()
+    val modal = hargaModal.toIntOrNull()
+    val jual = hargaJual.toIntOrNull()
+    val jumlahStok = stok.toIntOrNull()
+
+    val error = ErrorProduk(
+        namaProduk = if (nama.length > 100) "Nama produk maksimal 100 karakter" else null,
+        merek = if (mrk.length > 50) "Merek maksimal 50 karakter" else null,
+        ukuran = if (ukuran.trim().length > 20) "Ukuran maksimal 20 karakter" else null,
+        hargaModal = when {
+            hargaModal.isEmpty() -> null
+            modal == null || modal < 1 -> "Harga modal harus bilangan bulat lebih dari 0"
+            else -> null
+        },
+        hargaJual = when {
+            hargaJual.isEmpty() -> null
+            jual == null -> "Harga jual harus bilangan bulat"
+            modal != null && jual < modal -> "Harga jual tidak boleh lebih kecil dari harga modal"
+            else -> null
+        },
+        stok = if (stok.isNotEmpty() && jumlahStok == null) "Stok harus bilangan bulat 0 atau lebih" else null
+    )
+
+    return UIStateProduk(
+        detailProduk = this,
+        errorProduk = error,
+        // Tombol "Simpan" aktif jika semua kolom wajib terisi dan tidak ada error (UMUM-05)
+        isEntryValid = nama.isNotEmpty() && mrk.isNotEmpty() && kategoriId != null &&
+                modal != null && jual != null && jumlahStok != null && !error.adaError
+    )
+}
+
+fun Produk.toDetailProduk(): DetailProduk = DetailProduk(
+    namaProduk = namaProduk,
+    merek = merek,
+    kategoriId = kategoriId,
+    ukuran = ukuran ?: "",
+    hargaModal = hargaModal.toString(),
+    hargaJual = hargaJual.toString(),
+    stok = stok.toString()
+)
+
+// Dipanggil setelah form valid, jadi angka dan kategori pasti terisi
+fun DetailProduk.toInputProduk(): InputProduk = InputProduk(
+    namaProduk = namaProduk.trim(),
+    merek = merek.trim(),
+    kategoriId = kategoriId ?: 0,
+    ukuran = ukuran.trim().ifBlank { null },
+    hargaModal = hargaModal.toIntOrNull() ?: 0,
+    hargaJual = hargaJual.toIntOrNull() ?: 0,
+    stok = stok.toIntOrNull() ?: 0
 )
