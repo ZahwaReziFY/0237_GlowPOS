@@ -6,6 +6,7 @@ import com.example.a0237_glowpos.data.apiservice.ServiceApiGlowPOS
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import com.example.a0237_glowpos.domain.repositori.RepositoryDashboard
+import com.example.a0237_glowpos.domain.repositori.RepositoryKategori
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -28,6 +29,7 @@ interface ContainerApp {
     val serviceApi: ServiceApiGlowPOS
     val repositoryAuth: RepositoryAuth
     val repositoryDashboard: RepositoryDashboard
+    val repositoryKategori: RepositoryKategori
 
     // Dikirim saat refresh token tidak berlaku lagi (AUTH-10),
     // supaya aplikasi kembali ke halaman Login
@@ -177,6 +179,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoryDashboard: RepositoryDashboard by lazy {
         JaringanRepositoryDashboard(serviceApi)
+    }
+
+    override val repositoryKategori: RepositoryKategori by lazy {
+        JaringanRepositoryKategori(serviceApi)
     }
 }
 
