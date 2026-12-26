@@ -7,13 +7,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormKategori
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKasir
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKategori
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLogin
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
@@ -23,7 +27,9 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
+import com.example.a0237_glowpos.presentation.view.FormKategoriScreen
 import com.example.a0237_glowpos.presentation.view.HalamanMenuSementara
+import com.example.a0237_glowpos.presentation.view.KategoriScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
 import com.example.a0237_glowpos.presentation.view.ProfilScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
@@ -31,6 +37,10 @@ import com.example.a0237_glowpos.presentation.view.SplashScreen
 
 // Kunci untuk mengirim pesan snackbar ke halaman Login
 private const val KUNCI_PESAN_LOGIN = "pesan_login"
+
+// Kunci untuk mengirim pesan snackbar ke halaman sebelumnya,
+// contoh "Kategori berhasil ditambahkan"
+private const val KUNCI_PESAN = "pesan"
 
 @Composable
 fun GlowPOSApp(
@@ -54,6 +64,12 @@ fun GlowPOSApp(
 // Kembali satu layar, tapi tidak pernah mengosongkan tumpukan layar
 private fun NavHostController.kembaliAman() {
     if (previousBackStackEntry != null) popBackStack()
+}
+
+// Kembali satu layar sambil membawa pesan snackbar untuk halaman sebelumnya
+private fun NavHostController.kembaliDenganPesan(pesan: String) {
+    previousBackStackEntry?.savedStateHandle?.set(KUNCI_PESAN, pesan)
+    kembaliAman()
 }
 
 // Hapus semua halaman lalu buka Login, dengan pesan snackbar jika ada
@@ -154,9 +170,42 @@ fun HostNavigasi(
             composable(menu.route) {
                 HalamanMenuSementara(
                     menuAktif = menu,
-                    navigateToMenu = { navController.keMenuUtama(it) }
+                    navigateToMenu = { navController.keMenuUtama(it) },
+                    navigateToKategori = if (menu == DestinasiProduk) {
+                        { navController.navigate(DestinasiKategori.route) }
+                    } else null
                 )
             }
+        }
+
+        // ---------- KATEGORI ----------
+        composable(DestinasiKategori.route) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            KategoriScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateToItemEntry = { navController.navigate(DestinasiFormKategori.route) },
+                navigateToItemUpdate = { navController.navigate("${DestinasiFormKategori.route}/$it") },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        // Form Kategori untuk tambah (tanpa id)
+        composable(DestinasiFormKategori.route) {
+            FormKategoriScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) }
+            )
+        }
+
+        // Form Kategori untuk edit (dengan id)
+        composable(
+            DestinasiFormKategori.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiFormKategori.itemIdArg) { type = NavType.StringType })
+        ) {
+            FormKategoriScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) }
+            )
         }
 
         // ---------- PROFIL ----------
