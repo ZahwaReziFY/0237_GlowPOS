@@ -32,6 +32,33 @@
     <string name="kategori_ditambahkan">Kategori berhasil ditambahkan</string>
     <string name="kategori_diubah">Kategori berhasil diubah</string>
 
+    <!-- Produk (PRD-01 s.d. PRD-08, prototype Figma) -->
+    <string name="judul_detail_produk">Detail Produk</string>
+    <string name="judul_form_produk">Form Produk</string>
+    <string name="cari_produk">Cari nama atau merek</string>
+    <string name="semua">Semua</string>
+    <string name="kelola_kategori">Kelola kategori ›</string>
+    <string name="belum_ada_produk">Belum ada produk</string>
+    <string name="produk_tidak_ditemukan">Produk tidak ditemukan</string>
+    <string name="merek_ukuran_stok">%1$s · %2$s · Stok %3$d</string>
+    <string name="label_nama_produk">Nama produk</string>
+    <string name="label_merek">Merek</string>
+    <string name="label_kategori">Kategori</string>
+    <string name="pilih_kategori">Pilih kategori</string>
+    <string name="label_ukuran">Ukuran</string>
+    <string name="placeholder_ukuran">Contoh: 50 ml</string>
+    <string name="label_harga_modal">Harga modal</string>
+    <string name="label_harga_jual">Harga jual</string>
+    <string name="label_stok">Stok</string>
+    <string name="label_foto">Foto</string>
+    <string name="pilih_foto">+ Pilih foto (JPG, JPEG, PNG, maks 2 MB)</string>
+    <string name="buka_kategori">Buka Kategori</string>
+    <string name="tanpa_ukuran">-</string>
+    <string name="tanya_hapus_produk">Hapus produk ini?</string>
+    <string name="produk_ditambahkan">Produk berhasil ditambahkan</string>
+    <string name="produk_diubah">Produk berhasil diubah</string>
+    <string name="produk_dihapus">Produk berhasil dihapus</string>
+
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
     <string name="judul_register">Daftar</string>
