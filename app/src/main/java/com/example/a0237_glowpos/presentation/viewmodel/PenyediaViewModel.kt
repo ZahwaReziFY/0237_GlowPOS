@@ -1,6 +1,7 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -27,6 +28,15 @@ object PenyediaViewModel {
         }
         initializer {
             BerandaViewModel(aplikasiGlowPOS().container.repositoryDashboard)
+        }
+        initializer {
+            KategoriViewModel(aplikasiGlowPOS().container.repositoryKategori)
+        }
+        initializer {
+            FormKategoriViewModel(
+                this.createSavedStateHandle(),
+                aplikasiGlowPOS().container.repositoryKategori
+            )
         }
     }
 }
