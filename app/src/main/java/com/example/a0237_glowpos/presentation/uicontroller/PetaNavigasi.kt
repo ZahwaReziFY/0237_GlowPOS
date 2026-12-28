@@ -15,9 +15,11 @@ import androidx.navigation.navArgument
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailNota
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormKategori
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKasir
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiKategori
@@ -31,13 +33,15 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
+import com.example.a0237_glowpos.presentation.view.DetailLaporanScreen
 import com.example.a0237_glowpos.presentation.view.DetailNotaScreen
 import com.example.a0237_glowpos.presentation.view.DetailProdukScreen
 import com.example.a0237_glowpos.presentation.view.FormKategoriScreen
+import com.example.a0237_glowpos.presentation.view.FormLaporanScreen
 import com.example.a0237_glowpos.presentation.view.FormProdukScreen
-import com.example.a0237_glowpos.presentation.view.HalamanMenuSementara
 import com.example.a0237_glowpos.presentation.view.KasirScreen
 import com.example.a0237_glowpos.presentation.view.KategoriScreen
+import com.example.a0237_glowpos.presentation.view.LaporanScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
 import com.example.a0237_glowpos.presentation.view.NotaScreen
 import com.example.a0237_glowpos.presentation.view.PembayaranScreen
@@ -176,16 +180,6 @@ fun HostNavigasi(
             )
         }
 
-        // ---------- MENU UTAMA LAIN (sementara, diganti saat halamannya dibuat) ----------
-        listOf(DestinasiLaporan).forEach { menu ->
-            composable(menu.route) {
-                HalamanMenuSementara(
-                    menuAktif = menu,
-                    navigateToMenu = { navController.keMenuUtama(it) }
-                )
-            }
-        }
-
         // ---------- KASIR DAN PEMBAYARAN ----------
         composable(DestinasiKasir.route) {
             KasirScreen(
@@ -228,6 +222,49 @@ fun HostNavigasi(
                 navigateBack = { navController.kembaliAman() },
                 navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
                 pesanAwal = pesanAwal
+            )
+        }
+
+        // ---------- LAPORAN ----------
+        composable(DestinasiLaporan.route) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            LaporanScreen(
+                navigateToItemEntry = { navController.navigate(DestinasiFormLaporan.route) },
+                navigateToItemDetail = { navController.navigate("${DestinasiDetailLaporan.route}/$it") },
+                navigateToMenu = { navController.keMenuUtama(it) },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        composable(
+            DestinasiDetailLaporan.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailLaporan.itemIdArg) { type = NavType.StringType })
+        ) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            DetailLaporanScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateToEditItem = { navController.navigate("${DestinasiFormLaporan.route}/$it") },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        // Form Laporan untuk membuat laporan baru (tanpa id)
+        composable(DestinasiFormLaporan.route) {
+            FormLaporanScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) }
+            )
+        }
+
+        // Form Laporan untuk mengubah judul (dengan id)
+        composable(
+            DestinasiFormLaporan.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiFormLaporan.itemIdArg) { type = NavType.StringType })
+        ) {
+            FormLaporanScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) }
             )
         }
 
