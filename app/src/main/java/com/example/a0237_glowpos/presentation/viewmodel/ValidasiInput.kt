@@ -240,3 +240,58 @@ fun DetailProduk.toInputProduk(): InputProduk = InputProduk(
     hargaJual = hargaJual.toIntOrNull() ?: 0,
     stok = stok.toIntOrNull() ?: 0
 )
+
+// ===================== STATE PEMBAYARAN =====================
+
+// Metode pembayaran yang dikirim ke server (KSR-06)
+const val METODE_TUNAI = "CASH"
+const val METODE_QRIS = "QRIS"
+
+// Isian halaman Pembayaran. Uang diterima disimpan sebagai teks karena diketik
+data class DetailPembayaran(
+    val metodePembayaran: String? = null,
+    val uangDiterima: String = ""
+)
+
+data class UIStatePembayaran(
+    val detailPembayaran: DetailPembayaran = DetailPembayaran(),
+    val errorUangDiterima: String? = null,
+    val kembalian: Int = 0,
+    val isEntryValid: Boolean = false
+)
+
+// KSR-07: Tunai -> uang diterima wajib dan >= total, kembalian dihitung otomatis.
+// QRIS -> uang diterima sama dengan total dan kembalian 0
+fun DetailPembayaran.toUIStatePembayaran(total: Int): UIStatePembayaran {
+    val uang = uangDiterima.toIntOrNull()
+    val tunai = metodePembayaran == METODE_TUNAI
+
+    val error = if (tunai && uangDiterima.isNotEmpty() && (uang == null || uang < total)) {
+        "Uang diterima kurang dari total"
+    } else null
+
+    return UIStatePembayaran(
+        detailPembayaran = this,
+        errorUangDiterima = error,
+        kembalian = if (tunai && uang != null && uang >= total) uang - total else 0,
+        // Metode wajib dipilih (KSR-06)
+        isEntryValid = when (metodePembayaran) {
+            METODE_QRIS -> true
+            METODE_TUNAI -> uang != null && uang >= total
+            else -> false
+        }
+    )
+}
+
+// ===================== ALASAN BATAL NOTA =====================
+
+// NOTA-04: alasan pembatalan wajib diisi, 5–255 karakter
+fun validasiAlasanBatal(alasan: String): String? {
+    val teks = alasan.trim()
+    return when {
+        teks.isEmpty() -> null
+        teks.length < 5 -> "Alasan pembatalan wajib diisi, minimal 5 karakter"
+        teks.length > 255 -> "Alasan pembatalan maksimal 255 karakter"
+        else -> null
+    }
+}
