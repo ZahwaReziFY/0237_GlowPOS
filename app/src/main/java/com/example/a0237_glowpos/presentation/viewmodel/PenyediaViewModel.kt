@@ -57,5 +57,24 @@ object PenyediaViewModel {
                 aplikasiGlowPOS().container.repositoryKategori
             )
         }
+        initializer {
+            KasirViewModel(
+                aplikasiGlowPOS().container.repositoryProduk,
+                aplikasiGlowPOS().container.repositoryKategori,
+                aplikasiGlowPOS().container.repositoryKeranjang
+            )
+        }
+        initializer {
+            PembayaranViewModel(aplikasiGlowPOS().container.repositoryKeranjang)
+        }
+        initializer {
+            NotaViewModel(aplikasiGlowPOS().container.repositoryNota)
+        }
+        initializer {
+            DetailNotaViewModel(
+                this.createSavedStateHandle(),
+                aplikasiGlowPOS().container.repositoryNota
+            )
+        }
     }
 }
