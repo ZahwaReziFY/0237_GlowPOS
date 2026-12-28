@@ -4,18 +4,22 @@ import com.example.a0237_glowpos.data.modeldata.AccessTokenDto
 import com.example.a0237_glowpos.data.modeldata.DashboardDto
 import com.example.a0237_glowpos.data.modeldata.KategoriDto
 import com.example.a0237_glowpos.data.modeldata.KeranjangDto
+import com.example.a0237_glowpos.data.modeldata.LaporanDto
 import com.example.a0237_glowpos.data.modeldata.NotaDto
 import com.example.a0237_glowpos.data.modeldata.PenggunaDto
 import com.example.a0237_glowpos.data.modeldata.ProdukDto
 import com.example.a0237_glowpos.data.modeldata.RequestBatalNota
+import com.example.a0237_glowpos.data.modeldata.RequestBuatLaporan
 import com.example.a0237_glowpos.data.modeldata.RequestCheckout
 import com.example.a0237_glowpos.data.modeldata.RequestKategori
 import com.example.a0237_glowpos.data.modeldata.RequestLogin
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.data.modeldata.RequestRegister
 import com.example.a0237_glowpos.data.modeldata.RequestTambahItem
+import com.example.a0237_glowpos.data.modeldata.RequestUbahJudul
 import com.example.a0237_glowpos.data.modeldata.RequestUbahJumlah
 import com.example.a0237_glowpos.data.modeldata.ResponseApi
+import com.example.a0237_glowpos.data.modeldata.RingkasanLaporanDto
 import com.example.a0237_glowpos.data.modeldata.RingkasanNotaDto
 import com.example.a0237_glowpos.data.modeldata.TokenLoginDto
 import okhttp3.MultipartBody
@@ -188,4 +192,36 @@ interface ServiceApiGlowPOS {
     // Menghapus nota BATAL (NOTA-05)
     @DELETE("nota/{id}")
     suspend fun deleteNota(@Path("id") id: Int): Response<ResponseApi<Unit>>
+
+    // ---------- Laporan ----------
+
+    // Daftar laporan, pencarian judul, dan filter jenis (LAP-04, LAP-08)
+    @GET("laporan")
+    suspend fun getLaporan(
+        @Query("cari") cari: String?,
+        @Query("jenis") jenis: String?
+    ): Response<ResponseApi<List<RingkasanLaporanDto>>>
+
+    // Detail laporan (LAP-04)
+    @GET("laporan/{id}")
+    suspend fun getSatuLaporan(@Path("id") id: Int): Response<ResponseApi<LaporanDto>>
+
+    // Membuat laporan (LAP-01 s.d. LAP-03)
+    @POST("laporan")
+    suspend fun postLaporan(@Body request: RequestBuatLaporan): Response<ResponseApi<LaporanDto>>
+
+    // Mengubah judul laporan (LAP-05)
+    @PUT("laporan/{id}")
+    suspend fun putLaporan(
+        @Path("id") id: Int,
+        @Body request: RequestUbahJudul
+    ): Response<ResponseApi<LaporanDto>>
+
+    // Menghitung ulang laporan (LAP-06)
+    @POST("laporan/{id}/hitung-ulang")
+    suspend fun postHitungUlangLaporan(@Path("id") id: Int): Response<ResponseApi<LaporanDto>>
+
+    // Menghapus laporan (LAP-07)
+    @DELETE("laporan/{id}")
+    suspend fun deleteLaporan(@Path("id") id: Int): Response<ResponseApi<Unit>>
 }
