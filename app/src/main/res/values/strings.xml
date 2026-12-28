@@ -59,6 +59,50 @@
     <string name="produk_diubah">Produk berhasil diubah</string>
     <string name="produk_dihapus">Produk berhasil dihapus</string>
 
+    <!-- Kasir dan Pembayaran (KSR-01 s.d. KSR-10, prototype Figma) -->
+    <string name="judul_pembayaran">Pembayaran</string>
+    <string name="keranjang">Keranjang</string>
+    <string name="kosongkan">Kosongkan</string>
+    <string name="keranjang_kosong">Keranjang masih kosong</string>
+    <string name="total">Total</string>
+    <string name="bayar">Bayar</string>
+    <string name="stok_n">Stok %1$d</string>
+    <string name="dua_keterangan">%1$s · %2$s</string>
+    <string name="tanya_hapus_item">Hapus item ini dari keranjang?</string>
+    <string name="tanya_kosongkan_keranjang">Kosongkan keranjang?</string>
+    <string name="kurangi_jumlah">Kurangi jumlah</string>
+    <string name="tambah_jumlah">Tambah jumlah</string>
+    <string name="metode_pembayaran">Metode pembayaran</string>
+    <string name="tunai">Tunai</string>
+    <string name="qris">QRIS</string>
+    <string name="uang_diterima">Uang diterima</string>
+    <string name="kembalian">Kembalian</string>
+    <string name="konfirmasi">Konfirmasi</string>
+    <string name="tanya_simpan_transaksi">Simpan transaksi ini?</string>
+    <string name="pembayaran_berhasil">Pembayaran berhasil</string>
+
+    <!-- Nota (NOTA-01 s.d. NOTA-06, prototype Figma) -->
+    <string name="judul_detail_nota">Detail Nota</string>
+    <string name="cari_nota">Cari nomor nota</string>
+    <string name="status_lunas">LUNAS</string>
+    <string name="status_batal">BATAL</string>
+    <string name="belum_ada_nota">Belum ada nota</string>
+    <string name="nota_tidak_ditemukan">Nota tidak ditemukan</string>
+    <string name="tiga_keterangan">%1$s · %2$s · %3$s</string>
+    <string name="label_nomor">Nomor</string>
+    <string name="waktu_pembayaran">Waktu pembayaran</string>
+    <string name="label_metode">Metode</string>
+    <string name="label_status">Status</string>
+    <string name="alasan_pembatalan">Alasan pembatalan</string>
+    <string name="waktu_pembatalan">Waktu pembatalan</string>
+    <string name="item_nota">%1$s · %2$d × %3$s</string>
+    <string name="batalkan">Batalkan</string>
+    <string name="tanya_batalkan_nota">Batalkan nota ini?</string>
+    <string name="placeholder_alasan">5–255 karakter</string>
+    <string name="tanya_hapus_nota">Hapus nota ini?</string>
+    <string name="nota_dibatalkan">Nota berhasil dibatalkan</string>
+    <string name="nota_dihapus">Nota berhasil dihapus</string>
+
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
     <string name="judul_register">Daftar</string>
