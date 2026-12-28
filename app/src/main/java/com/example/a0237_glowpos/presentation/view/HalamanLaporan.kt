@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import com.example.a0237_glowpos.presentation.viewmodel.StatusUiLaporan
 fun LaporanScreen(
     navigateToItemEntry: () -> Unit,
     navigateToItemDetail: (Int) -> Unit,
+    navigateToFileExport: () -> Unit,
     navigateToMenu: (DestinasiNavigasi) -> Unit,
     modifier: Modifier = Modifier,
     // Pesan snackbar, contoh "Laporan berhasil dibuat"
@@ -140,7 +142,22 @@ fun LaporanScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+
+            // Tautan ke halaman File Export (SRS Tabel 3 no. 14, prototype Figma)
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = dimensionResource(R.dimen.padding_small))
+            ) {
+                TextButton(onClick = navigateToFileExport) {
+                    Text(
+                        text = stringResource(R.string.tautan_file_export),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
 
             when (val status = viewModel.statusUiLaporan) {
                 is StatusUiLaporan.Loading -> TampilanMemuat()
