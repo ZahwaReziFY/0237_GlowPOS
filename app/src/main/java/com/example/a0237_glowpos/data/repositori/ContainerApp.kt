@@ -6,6 +6,7 @@ import com.example.a0237_glowpos.data.apiservice.ServiceApiGlowPOS
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import com.example.a0237_glowpos.domain.repositori.RepositoryDashboard
+import com.example.a0237_glowpos.domain.repositori.RepositoryFileExport
 import com.example.a0237_glowpos.domain.repositori.RepositoryKategori
 import com.example.a0237_glowpos.domain.repositori.RepositoryKeranjang
 import com.example.a0237_glowpos.domain.repositori.RepositoryLaporan
@@ -42,6 +43,9 @@ interface ContainerApp {
     val repositoryKeranjang: RepositoryKeranjang
     val repositoryNota: RepositoryNota
     val repositoryLaporan: RepositoryLaporan
+
+    // File CSV di penyimpanan pribadi aplikasi (SRS 3.8)
+    val repositoryFileExport: RepositoryFileExport
 
     // Klien HTTP yang sama dengan Retrofit, dipakai Coil untuk memuat foto produk
     // dengan header Authorization (foto hanya bisa dibuka setelah login)
@@ -218,6 +222,8 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     override val repositoryLaporan: RepositoryLaporan by lazy {
         JaringanRepositoryLaporan(serviceApi)
     }
+
+    override val repositoryFileExport: RepositoryFileExport = LokalRepositoryFileExport(context)
 }
 
 class AplikasiGlowPOS : Application(), SingletonImageLoader.Factory {
