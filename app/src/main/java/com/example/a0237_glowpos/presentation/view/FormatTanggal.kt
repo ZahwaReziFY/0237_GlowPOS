@@ -54,3 +54,7 @@ fun formatPeriode(jenis: String, tanggalMulai: String): String {
 @Composable
 fun labelJenis(jenis: String): String =
     stringResource(if (jenis == JENIS_HARIAN) R.string.harian else R.string.bulanan)
+
+// Tanggal file disimpan, contoh "01 Des 2026" (FILE-03)
+fun formatTanggalDariMillis(millis: Long): String =
+    Instant.ofEpochMilli(millis).atZone(zonaWib).toLocalDate().format(pemformatTanggal)
