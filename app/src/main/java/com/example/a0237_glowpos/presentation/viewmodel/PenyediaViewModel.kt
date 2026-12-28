@@ -88,7 +88,22 @@ object PenyediaViewModel {
         initializer {
             DetailLaporanViewModel(
                 this.createSavedStateHandle(),
-                aplikasiGlowPOS().container.repositoryLaporan
+                aplikasiGlowPOS().container.repositoryLaporan,
+                aplikasiGlowPOS().container.repositoryAuth,
+                aplikasiGlowPOS().container.repositoryFileExport
+            )
+        }
+        initializer {
+            FileExportViewModel(
+                aplikasiGlowPOS().container.repositoryAuth,
+                aplikasiGlowPOS().container.repositoryFileExport
+            )
+        }
+        initializer {
+            PenampilFileViewModel(
+                this.createSavedStateHandle(),
+                aplikasiGlowPOS().container.repositoryAuth,
+                aplikasiGlowPOS().container.repositoryFileExport
             )
         }
     }
