@@ -15,6 +15,7 @@ import androidx.navigation.navArgument
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.data.repositori.AplikasiGlowPOS
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBeranda
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailNota
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormKategori
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormProduk
@@ -24,17 +25,22 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLapora
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLogin
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNota
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiPembayaran
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiSplash
 import com.example.a0237_glowpos.presentation.view.BerandaScreen
+import com.example.a0237_glowpos.presentation.view.DetailNotaScreen
 import com.example.a0237_glowpos.presentation.view.DetailProdukScreen
 import com.example.a0237_glowpos.presentation.view.FormKategoriScreen
 import com.example.a0237_glowpos.presentation.view.FormProdukScreen
 import com.example.a0237_glowpos.presentation.view.HalamanMenuSementara
+import com.example.a0237_glowpos.presentation.view.KasirScreen
 import com.example.a0237_glowpos.presentation.view.KategoriScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
+import com.example.a0237_glowpos.presentation.view.NotaScreen
+import com.example.a0237_glowpos.presentation.view.PembayaranScreen
 import com.example.a0237_glowpos.presentation.view.ProdukScreen
 import com.example.a0237_glowpos.presentation.view.ProfilScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
@@ -171,13 +177,58 @@ fun HostNavigasi(
         }
 
         // ---------- MENU UTAMA LAIN (sementara, diganti saat halamannya dibuat) ----------
-        listOf(DestinasiKasir, DestinasiNota, DestinasiLaporan).forEach { menu ->
+        listOf(DestinasiLaporan).forEach { menu ->
             composable(menu.route) {
                 HalamanMenuSementara(
                     menuAktif = menu,
                     navigateToMenu = { navController.keMenuUtama(it) }
                 )
             }
+        }
+
+        // ---------- KASIR DAN PEMBAYARAN ----------
+        composable(DestinasiKasir.route) {
+            KasirScreen(
+                navigateToPembayaran = { navController.navigate(DestinasiPembayaran.route) },
+                navigateToMenu = { navController.keMenuUtama(it) }
+            )
+        }
+
+        composable(DestinasiPembayaran.route) {
+            val pesanBerhasil = stringResource(R.string.pembayaran_berhasil)
+            PembayaranScreen(
+                navigateBack = { navController.kembaliAman() },
+                // KSR-10: setelah checkout berhasil, nota ditampilkan.
+                // Halaman Pembayaran ditutup, jadi tombol kembali dari nota menuju Kasir
+                navigateToNota = { idNota ->
+                    navController.navigate("${DestinasiDetailNota.route}/$idNota") {
+                        popUpTo(DestinasiKasir.route)
+                    }
+                    navController.currentBackStackEntry?.savedStateHandle?.set(KUNCI_PESAN, pesanBerhasil)
+                }
+            )
+        }
+
+        // ---------- NOTA ----------
+        composable(DestinasiNota.route) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            NotaScreen(
+                navigateToItemDetail = { navController.navigate("${DestinasiDetailNota.route}/$it") },
+                navigateToMenu = { navController.keMenuUtama(it) },
+                pesanAwal = pesanAwal
+            )
+        }
+
+        composable(
+            DestinasiDetailNota.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailNota.itemIdArg) { type = NavType.StringType })
+        ) { entry ->
+            val pesanAwal = remember { entry.savedStateHandle.remove<String>(KUNCI_PESAN) }
+            DetailNotaScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateBackDenganPesan = { navController.kembaliDenganPesan(it) },
+                pesanAwal = pesanAwal
+            )
         }
 
         // ---------- PRODUK ----------
