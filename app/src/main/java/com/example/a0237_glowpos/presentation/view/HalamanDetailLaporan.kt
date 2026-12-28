@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -60,6 +59,7 @@ fun DetailLaporanScreen(
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiAksi = viewModel.statusUiAksiLaporan
     val pesanDihitungUlang = stringResource(R.string.laporan_dihitung_ulang)
+    val pesanFileDisimpan = stringResource(R.string.file_disimpan)
     val pesanDihapus = stringResource(R.string.laporan_dihapus)
 
     // Dimuat ulang setiap kali halaman dibuka, supaya judul baru langsung tampil
@@ -76,6 +76,11 @@ fun DetailLaporanScreen(
             is StatusUiAksiLaporan.DihitungUlang -> {
                 viewModel.resetStatusAksi()
                 snackbarHostState.showSnackbar(pesanDihitungUlang)
+            }
+            // FILE-02: "File berhasil disimpan"
+            is StatusUiAksiLaporan.Diekspor -> {
+                viewModel.resetStatusAksi()
+                snackbarHostState.showSnackbar(pesanFileDisimpan)
             }
             is StatusUiAksiLaporan.Dihapus -> {
                 tampilDialogHapus = false
@@ -111,7 +116,8 @@ fun DetailLaporanScreen(
             )
             is StatusUiDetailLaporan.Success -> DetailLaporanBody(
                 laporan = status.laporan,
-                sedangMenghitung = statusUiAksi is StatusUiAksiLaporan.Loading && !tampilDialogHapus,
+                sedangMemproses = statusUiAksi is StatusUiAksiLaporan.Loading && !tampilDialogHapus,
+                onExportClick = viewModel::exportCsv,
                 onHitungUlangClick = viewModel::hitungUlangLaporan,
                 onEditClick = { navigateToEditItem(status.laporan.id) },
                 onHapusClick = { tampilDialogHapus = true },
@@ -134,7 +140,8 @@ fun DetailLaporanScreen(
 @Composable
 fun DetailLaporanBody(
     laporan: Laporan,
-    sedangMenghitung: Boolean,
+    sedangMemproses: Boolean,
+    onExportClick: () -> Unit,
     onHitungUlangClick: () -> Unit,
     onEditClick: () -> Unit,
     onHapusClick: () -> Unit,
@@ -215,28 +222,24 @@ fun DetailLaporanBody(
         }
         Spacer(Modifier.height(jarak))
 
-        // LAP-06: hitung ulang dengan data transaksi terbaru
-        Button(
-            onClick = onHitungUlangClick,
-            enabled = !sedangMenghitung,
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(dimensionResource(R.dimen.tinggi_tombol))
-        ) {
-            if (sedangMenghitung) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.onSecondary,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(22.dp)
-                )
-            } else {
-                Text(stringResource(R.string.hitung_ulang), style = MaterialTheme.typography.titleMedium)
-            }
+        // FILE-01 "Export CSV" dan LAP-06 "Hitung Ulang" (prototype Figma)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TombolWarna(
+                teks = stringResource(R.string.export_csv),
+                onClick = onExportClick,
+                enabled = !sedangMemproses,
+                warnaLatar = MaterialTheme.colorScheme.secondary,
+                warnaTeks = MaterialTheme.colorScheme.onSecondary,
+                modifier = Modifier.weight(1f)
+            )
+            TombolWarna(
+                teks = stringResource(R.string.hitung_ulang),
+                onClick = onHitungUlangClick,
+                enabled = !sedangMemproses,
+                warnaLatar = MaterialTheme.colorScheme.tertiary,
+                warnaTeks = MaterialTheme.colorScheme.onTertiary,
+                modifier = Modifier.weight(1f)
+            )
         }
         Spacer(Modifier.height(12.dp))
 
@@ -245,21 +248,17 @@ fun DetailLaporanBody(
             TombolUtama(
                 teks = stringResource(R.string.edit),
                 onClick = onEditClick,
+                enabled = !sedangMemproses,
                 modifier = Modifier.weight(1f)
             )
-            Button(
+            TombolWarna(
+                teks = stringResource(R.string.hapus),
                 onClick = onHapusClick,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(dimensionResource(R.dimen.tinggi_tombol))
-            ) {
-                Text(stringResource(R.string.hapus), style = MaterialTheme.typography.titleMedium)
-            }
+                enabled = !sedangMemproses,
+                warnaLatar = MaterialTheme.colorScheme.error,
+                warnaTeks = MaterialTheme.colorScheme.onError,
+                modifier = Modifier.weight(1f)
+            )
         }
         Spacer(Modifier.height(jarak))
     }
@@ -291,4 +290,25 @@ private fun BarisLaporan(label: String, nilai: String) {
 @Composable
 private fun GarisLaporan() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+}
+
+// Tombol kapsul dengan warna latar tertentu
+@Composable
+private fun TombolWarna(
+    teks: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    warnaLatar: Color,
+    warnaTeks: Color,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(containerColor = warnaLatar, contentColor = warnaTeks),
+        modifier = modifier.height(dimensionResource(R.dimen.tinggi_tombol))
+    ) {
+        Text(teks, style = MaterialTheme.typography.titleMedium)
+    }
 }
