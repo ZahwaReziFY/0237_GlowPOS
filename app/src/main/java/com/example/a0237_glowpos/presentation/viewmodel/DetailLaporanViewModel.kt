@@ -7,10 +7,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.a0237_glowpos.domain.model.Laporan
+import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
+import com.example.a0237_glowpos.domain.repositori.RepositoryFileExport
 import com.example.a0237_glowpos.domain.repositori.RepositoryLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailLaporan
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 // Status memuat detail laporan (LAP-03, LAP-04)
 sealed interface StatusUiDetailLaporan {
@@ -19,18 +23,21 @@ sealed interface StatusUiDetailLaporan {
     object Loading : StatusUiDetailLaporan
 }
 
-// Status hitung ulang atau hapus laporan (LAP-06, LAP-07)
+// Status hitung ulang, export, atau hapus laporan (LAP-06, LAP-07, FILE-01)
 sealed interface StatusUiAksiLaporan {
     object Idle : StatusUiAksiLaporan
     object Loading : StatusUiAksiLaporan
     object DihitungUlang : StatusUiAksiLaporan
+    object Diekspor : StatusUiAksiLaporan
     object Dihapus : StatusUiAksiLaporan
     data class Error(val pesan: String) : StatusUiAksiLaporan
 }
 
 class DetailLaporanViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repositoryLaporan: RepositoryLaporan
+    private val repositoryLaporan: RepositoryLaporan,
+    private val repositoryAuth: RepositoryAuth,
+    private val repositoryFileExport: RepositoryFileExport
 ) : ViewModel() {
 
     private val idLaporan: Int =
@@ -67,6 +74,31 @@ class DetailLaporanViewModel(
                 val laporan = repositoryLaporan.hitungUlangLaporan(idLaporan)
                 statusUiDetailLaporan = StatusUiDetailLaporan.Success(laporan)
                 StatusUiAksiLaporan.DihitungUlang
+            } catch (e: IOException) {
+                StatusUiAksiLaporan.Error(PESAN_GAGAL_TERHUBUNG)
+            } catch (e: Exception) {
+                StatusUiAksiLaporan.Error(e.message ?: PESAN_ERROR_UMUM)
+            }
+        }
+    }
+
+    // FILE-01, FILE-02: simpan laporan sebagai file CSV di folder akun yang sedang login.
+    // Nama toko dan id akun diambil dari profil
+    fun exportCsv() {
+        val laporan = (statusUiDetailLaporan as? StatusUiDetailLaporan.Success)?.laporan ?: return
+        if (statusUiAksiLaporan is StatusUiAksiLaporan.Loading) return
+
+        viewModelScope.launch {
+            statusUiAksiLaporan = StatusUiAksiLaporan.Loading
+            statusUiAksiLaporan = try {
+                val pengguna = repositoryAuth.getProfil()
+                val waktuExport = ZonedDateTime.now(ZoneId.of("Asia/Jakarta"))
+                repositoryFileExport.simpanFileCsv(
+                    idPengguna = pengguna.id,
+                    namaFile = namaFileExport(laporan.jenis, waktuExport),
+                    baris = barisCsvLaporan(laporan, pengguna.namaToko, waktuExport)
+                )
+                StatusUiAksiLaporan.Diekspor
             } catch (e: IOException) {
                 StatusUiAksiLaporan.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
