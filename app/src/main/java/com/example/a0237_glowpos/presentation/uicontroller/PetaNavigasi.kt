@@ -18,6 +18,7 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiBerand
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailNota
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailProduk
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFileExport
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormKategori
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiFormProduk
@@ -28,6 +29,7 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLogin
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNota
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiPembayaran
+import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiPenampilFile
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProduk
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiProfil
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiRegister
@@ -36,6 +38,7 @@ import com.example.a0237_glowpos.presentation.view.BerandaScreen
 import com.example.a0237_glowpos.presentation.view.DetailLaporanScreen
 import com.example.a0237_glowpos.presentation.view.DetailNotaScreen
 import com.example.a0237_glowpos.presentation.view.DetailProdukScreen
+import com.example.a0237_glowpos.presentation.view.FileExportScreen
 import com.example.a0237_glowpos.presentation.view.FormKategoriScreen
 import com.example.a0237_glowpos.presentation.view.FormLaporanScreen
 import com.example.a0237_glowpos.presentation.view.FormProdukScreen
@@ -45,6 +48,7 @@ import com.example.a0237_glowpos.presentation.view.LaporanScreen
 import com.example.a0237_glowpos.presentation.view.LoginScreen
 import com.example.a0237_glowpos.presentation.view.NotaScreen
 import com.example.a0237_glowpos.presentation.view.PembayaranScreen
+import com.example.a0237_glowpos.presentation.view.PenampilFileScreen
 import com.example.a0237_glowpos.presentation.view.ProdukScreen
 import com.example.a0237_glowpos.presentation.view.ProfilScreen
 import com.example.a0237_glowpos.presentation.view.RegisterScreen
@@ -231,6 +235,8 @@ fun HostNavigasi(
             LaporanScreen(
                 navigateToItemEntry = { navController.navigate(DestinasiFormLaporan.route) },
                 navigateToItemDetail = { navController.navigate("${DestinasiDetailLaporan.route}/$it") },
+                // Tautan ke halaman File Export (SRS Tabel 3 no. 14)
+                navigateToFileExport = { navController.navigate(DestinasiFileExport.route) },
                 navigateToMenu = { navController.keMenuUtama(it) },
                 pesanAwal = pesanAwal
             )
@@ -266,6 +272,21 @@ fun HostNavigasi(
                 navigateBack = { navController.kembaliAman() },
                 navigateBackDenganPesan = { navController.kembaliDenganPesan(it) }
             )
+        }
+
+        // ---------- FILE EXPORT DAN PENAMPIL FILE ----------
+        composable(DestinasiFileExport.route) {
+            FileExportScreen(
+                navigateBack = { navController.kembaliAman() },
+                navigateToPenampilFile = { navController.navigate("${DestinasiPenampilFile.route}/$it") }
+            )
+        }
+
+        composable(
+            DestinasiPenampilFile.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiPenampilFile.itemIdArg) { type = NavType.StringType })
+        ) {
+            PenampilFileScreen(navigateBack = { navController.kembaliAman() })
         }
 
         // ---------- PRODUK ----------
