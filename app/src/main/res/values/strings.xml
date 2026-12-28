@@ -135,6 +135,16 @@
     <string name="laporan_dihitung_ulang">Laporan berhasil dihitung ulang</string>
     <string name="laporan_dihapus">Laporan berhasil dihapus</string>
 
+    <!-- File Export dan Penampil File (FILE-01 s.d. FILE-05, prototype Figma) -->
+    <string name="judul_file_export">File Export</string>
+    <string name="tautan_file_export">File Export ›</string>
+    <string name="judul_penampil_file">Isi File CSV</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="file_disimpan">File berhasil disimpan</string>
+    <string name="belum_ada_file">Belum ada file export</string>
+    <string name="tanya_hapus_file">Hapus file ini?</string>
+    <string name="ukuran_kb">%1$d KB</string>
+
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
     <string name="judul_register">Daftar</string>
