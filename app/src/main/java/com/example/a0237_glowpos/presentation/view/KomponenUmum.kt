@@ -30,7 +30,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -53,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.a0237_glowpos.R
-import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
 
 // ===================== TOP BAR DENGAN TOMBOL KEMBALI =====================
 // Halaman selain menu utama punya judul dan tombol kembali (SRS 4.1).
@@ -334,41 +332,6 @@ fun DialogKonfirmasi(
                     )
                 }
             }
-        }
-    }
-}
-
-// ===================== HALAMAN MENU SEMENTARA =====================
-// Sementara dipakai untuk menu Kasir, Nota, dan Laporan supaya bottom
-// navigation bar sudah bisa dicoba. Diganti satu per satu saat halamannya dibuat
-@Composable
-fun HalamanMenuSementara(
-    menuAktif: DestinasiNavigasi,
-    navigateToMenu: (DestinasiNavigasi) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Scaffold(
-        bottomBar = { BottomNavigasiBar(menuAktif = menuAktif, navigateToMenu = navigateToMenu) },
-        containerColor = MaterialTheme.colorScheme.background,
-        modifier = modifier
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(menuAktif.titleRes),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.halaman_belum_dibuat),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
