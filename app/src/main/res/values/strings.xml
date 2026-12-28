@@ -17,7 +17,6 @@
     <string name="label_stok_habis">Stok habis</string>
     <string name="semua_stok_aman">Semua stok aman</string>
     <string name="merek_dan_stok">%1$s · Stok %2$d</string>
-    <string name="halaman_belum_dibuat">Halaman ini sedang dibuat</string>
 
     <!-- Kategori (KAT-01 s.d. KAT-05, prototype Figma) -->
     <string name="judul_kategori">Kategori</string>
@@ -102,6 +101,39 @@
     <string name="tanya_hapus_nota">Hapus nota ini?</string>
     <string name="nota_dibatalkan">Nota berhasil dibatalkan</string>
     <string name="nota_dihapus">Nota berhasil dihapus</string>
+
+    <!-- Laporan (LAP-01 s.d. LAP-08, prototype Figma) -->
+    <string name="judul_detail_laporan">Detail Laporan</string>
+    <string name="buat_laporan">Buat Laporan</string>
+    <string name="ubah_judul_laporan">Ubah Judul Laporan</string>
+    <string name="cari_laporan">Cari judul laporan</string>
+    <string name="harian">Harian</string>
+    <string name="bulanan">Bulanan</string>
+    <string name="belum_ada_laporan">Belum ada laporan</string>
+    <string name="laporan_tidak_ditemukan">Laporan tidak ditemukan</string>
+    <string name="jenis_laporan">Jenis laporan</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="label_bulan">Bulan</string>
+    <string name="pilih_tanggal">Pilih tanggal</string>
+    <string name="pilih_bulan">Pilih bulan</string>
+    <string name="pilih">Pilih</string>
+    <string name="label_judul_laporan">Judul laporan</string>
+    <string name="label_jenis">Jenis</string>
+    <string name="label_periode">Periode</string>
+    <string name="total_omzet">Total omzet</string>
+    <string name="total_laba">Total laba</string>
+    <string name="label_jumlah_transaksi">Jumlah transaksi</string>
+    <string name="item_terjual">Item terjual</string>
+    <string name="dihitung_pada">Dihitung pada</string>
+    <string name="produk_terlaris">Produk terlaris</string>
+    <string name="belum_ada_penjualan">Belum ada penjualan</string>
+    <string name="urutan_terlaris">%1$d. %2$s · %3$s</string>
+    <string name="hitung_ulang">Hitung Ulang</string>
+    <string name="tanya_hapus_laporan">Hapus laporan ini?</string>
+    <string name="laporan_dibuat">Laporan berhasil dibuat</string>
+    <string name="judul_laporan_diubah">Judul laporan berhasil diubah</string>
+    <string name="laporan_dihitung_ulang">Laporan berhasil dihitung ulang</string>
+    <string name="laporan_dihapus">Laporan berhasil dihapus</string>
 
     <!-- Judul halaman autentikasi (SRS Tabel 3) -->
     <string name="judul_login">Masuk</string>
