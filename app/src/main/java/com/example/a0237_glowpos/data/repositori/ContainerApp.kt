@@ -7,6 +7,8 @@ import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.domain.repositori.RepositoryAuth
 import com.example.a0237_glowpos.domain.repositori.RepositoryDashboard
 import com.example.a0237_glowpos.domain.repositori.RepositoryKategori
+import com.example.a0237_glowpos.domain.repositori.RepositoryKeranjang
+import com.example.a0237_glowpos.domain.repositori.RepositoryNota
 import com.example.a0237_glowpos.domain.repositori.RepositoryProduk
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -36,6 +38,8 @@ interface ContainerApp {
     val repositoryDashboard: RepositoryDashboard
     val repositoryKategori: RepositoryKategori
     val repositoryProduk: RepositoryProduk
+    val repositoryKeranjang: RepositoryKeranjang
+    val repositoryNota: RepositoryNota
 
     // Klien HTTP yang sama dengan Retrofit, dipakai Coil untuk memuat foto produk
     // dengan header Authorization (foto hanya bisa dibuka setelah login)
@@ -199,6 +203,14 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoryProduk: RepositoryProduk by lazy {
         JaringanRepositoryProduk(serviceApi, baseUrl)
+    }
+
+    override val repositoryKeranjang: RepositoryKeranjang by lazy {
+        JaringanRepositoryKeranjang(serviceApi)
+    }
+
+    override val repositoryNota: RepositoryNota by lazy {
+        JaringanRepositoryNota(serviceApi)
     }
 }
 
