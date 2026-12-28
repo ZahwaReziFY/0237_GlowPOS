@@ -76,5 +76,20 @@ object PenyediaViewModel {
                 aplikasiGlowPOS().container.repositoryNota
             )
         }
+        initializer {
+            LaporanViewModel(aplikasiGlowPOS().container.repositoryLaporan)
+        }
+        initializer {
+            FormLaporanViewModel(
+                this.createSavedStateHandle(),
+                aplikasiGlowPOS().container.repositoryLaporan
+            )
+        }
+        initializer {
+            DetailLaporanViewModel(
+                this.createSavedStateHandle(),
+                aplikasiGlowPOS().container.repositoryLaporan
+            )
+        }
     }
 }
