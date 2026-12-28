@@ -3,13 +3,20 @@ package com.example.a0237_glowpos.data.apiservice
 import com.example.a0237_glowpos.data.modeldata.AccessTokenDto
 import com.example.a0237_glowpos.data.modeldata.DashboardDto
 import com.example.a0237_glowpos.data.modeldata.KategoriDto
+import com.example.a0237_glowpos.data.modeldata.KeranjangDto
+import com.example.a0237_glowpos.data.modeldata.NotaDto
 import com.example.a0237_glowpos.data.modeldata.PenggunaDto
 import com.example.a0237_glowpos.data.modeldata.ProdukDto
+import com.example.a0237_glowpos.data.modeldata.RequestBatalNota
+import com.example.a0237_glowpos.data.modeldata.RequestCheckout
 import com.example.a0237_glowpos.data.modeldata.RequestKategori
 import com.example.a0237_glowpos.data.modeldata.RequestLogin
 import com.example.a0237_glowpos.data.modeldata.RequestRefreshToken
 import com.example.a0237_glowpos.data.modeldata.RequestRegister
+import com.example.a0237_glowpos.data.modeldata.RequestTambahItem
+import com.example.a0237_glowpos.data.modeldata.RequestUbahJumlah
 import com.example.a0237_glowpos.data.modeldata.ResponseApi
+import com.example.a0237_glowpos.data.modeldata.RingkasanNotaDto
 import com.example.a0237_glowpos.data.modeldata.TokenLoginDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -128,4 +135,57 @@ interface ServiceApiGlowPOS {
     // Menghapus produk (PRD-07)
     @DELETE("produk/{id}")
     suspend fun deleteProduk(@Path("id") id: Int): Response<ResponseApi<Unit>>
+
+    // ---------- Keranjang dan checkout ----------
+
+    // Keranjang aktif (KSR-03)
+    @GET("keranjang")
+    suspend fun getKeranjang(): Response<ResponseApi<KeranjangDto>>
+
+    // Menambah produk ke keranjang (KSR-02)
+    @POST("keranjang/item")
+    suspend fun postItemKeranjang(@Body request: RequestTambahItem): Response<ResponseApi<KeranjangDto>>
+
+    // Mengubah jumlah item (KSR-04)
+    @PUT("keranjang/item/{id}")
+    suspend fun putItemKeranjang(
+        @Path("id") id: Int,
+        @Body request: RequestUbahJumlah
+    ): Response<ResponseApi<KeranjangDto>>
+
+    // Menghapus satu item (KSR-05)
+    @DELETE("keranjang/item/{id}")
+    suspend fun deleteItemKeranjang(@Path("id") id: Int): Response<ResponseApi<KeranjangDto>>
+
+    // Mengosongkan keranjang (KSR-05)
+    @DELETE("keranjang")
+    suspend fun deleteKeranjang(): Response<ResponseApi<Unit>>
+
+    // Membayar dan menerima nota (KSR-06 s.d. KSR-10)
+    @POST("keranjang/checkout")
+    suspend fun postCheckout(@Body request: RequestCheckout): Response<ResponseApi<NotaDto>>
+
+    // ---------- Nota ----------
+
+    // Riwayat nota, pencarian nomor nota, dan filter status (NOTA-02, NOTA-06)
+    @GET("nota")
+    suspend fun getNota(
+        @Query("cari") cari: String?,
+        @Query("status") status: String?
+    ): Response<ResponseApi<List<RingkasanNotaDto>>>
+
+    // Detail nota (NOTA-03)
+    @GET("nota/{id}")
+    suspend fun getSatuNota(@Path("id") id: Int): Response<ResponseApi<NotaDto>>
+
+    // Membatalkan nota LUNAS dengan alasan (NOTA-04)
+    @PUT("nota/{id}/batal")
+    suspend fun putBatalNota(
+        @Path("id") id: Int,
+        @Body request: RequestBatalNota
+    ): Response<ResponseApi<NotaDto>>
+
+    // Menghapus nota BATAL (NOTA-05)
+    @DELETE("nota/{id}")
+    suspend fun deleteNota(@Path("id") id: Int): Response<ResponseApi<Unit>>
 }
