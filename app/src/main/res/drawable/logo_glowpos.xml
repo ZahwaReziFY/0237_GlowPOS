@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo GlowPOS di dalam aplikasi (Splash, Login, Register):
+     kotak membulat Blush, monogram G Charcoal, dan kilau Rose gold -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Kotak membulat -->
+    <path
+        android:fillColor="#EBD9D3"
+        android:pathData="M18,0H46A18,18 0,0 1,64 18V46A18,18 0,0 1,46 64H18A18,18 0,0 1,0 46V18A18,18 0,0 1,18 0Z" />
+    <!-- Huruf G -->
+    <path
+        android:fillColor="#2B2B2B"
+        android:pathData="M31.64 49Q26.65 49 22.87 46.92Q19.08 44.85 16.96 41.01Q14.83 37.18 14.83 31.95Q14.83 26.87 16.93 23.06Q19.03 19.25 23.01 17.12Q27 15 32.66 15Q35.25 15 37.47 15.59Q39.7 16.17 41.7 17.3L41.9 24.14H41.41L38.67 19.05Q38.04 17.83 37.5 17.3Q36.96 16.76 36.13 16.47Q35.35 16.22 34.69 16.1Q34.03 15.98 32.96 15.98Q29.93 15.98 27.61 17.59Q25.29 19.2 24.02 22.72Q22.75 26.24 22.75 31.95Q22.75 37.62 23.94 41.18Q25.14 44.75 27.34 46.39Q29.54 48.02 32.42 48.02Q32.86 48.02 33.27 47.95Q33.69 47.88 34.08 47.78Q35.01 47.63 35.3 47Q35.59 46.36 35.59 45.48V35.81Q35.59 33.91 33.64 33.47L31.39 32.88V32.39H45.17V32.88L44.48 33.07Q42.63 33.66 42.63 35.52V46.12Q40.09 47.53 37.47 48.27Q34.86 49 31.64 49Z" />
+    <!-- Kilau -->
+    <path
+        android:fillColor="#C9A49A"
+        android:pathData="M48,11.7 C48.58,16.34 49.16,16.92 53.8,17.5 C49.16,18.08 48.58,18.66 48,23.3 C47.42,18.66 46.84,18.08 42.2,17.5 C46.84,16.92 47.42,16.34 48,11.7 Z" />
+</vector>
