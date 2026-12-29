@@ -1,11 +1,9 @@
 package com.example.a0237_glowpos.presentation.view
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +103,7 @@ private fun TitikLoading() {
                 initialValue = 0.3f,
                 targetValue = 1f,
                 animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 600, delayMillis = indeks * 200, easing = LinearEasing),
+                    animation = tweenKeluar(durasi = DURASI_PANJANG, jeda = indeks * JEDA_STAGGER),
                     repeatMode = RepeatMode.Reverse
                 ),
                 label = "titik_$indeks"
