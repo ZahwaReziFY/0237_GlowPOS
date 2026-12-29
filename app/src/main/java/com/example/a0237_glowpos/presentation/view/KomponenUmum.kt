@@ -1,5 +1,9 @@
 package com.example.a0237_glowpos.presentation.view
 
+import com.example.a0237_glowpos.presentation.viewmodel.PESAN_GAGAL_TERHUBUNG
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
@@ -318,6 +322,23 @@ fun TombolKapsul(
     ) {
         Text(text = teks, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+// ===================== SNACKBAR PESAN =====================
+// Pesan berhasil dan error umum ditampilkan dengan snackbar (SRS 4.1).
+// Jika server tidak bisa dihubungi, snackbar diberi tombol "Coba Lagi" (UMUM-04)
+suspend fun SnackbarHostState.tampilkanPesan(
+    pesan: String,
+    labelCobaLagi: String,
+    onCobaLagi: (() -> Unit)? = null
+) {
+    val bisaCobaLagi = pesan == PESAN_GAGAL_TERHUBUNG && onCobaLagi != null
+    val hasil = showSnackbar(
+        message = pesan,
+        actionLabel = if (bisaCobaLagi) labelCobaLagi else null,
+        duration = if (bisaCobaLagi) SnackbarDuration.Long else SnackbarDuration.Short
+    )
+    if (hasil == SnackbarResult.ActionPerformed) onCobaLagi?.invoke()
 }
 
 // ===================== LOADING =====================
