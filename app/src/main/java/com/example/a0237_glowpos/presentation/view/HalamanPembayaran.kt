@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +60,8 @@ fun PembayaranScreen(
     viewModel: PembayaranViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val statusUiCheckout = viewModel.statusUiCheckout
+    val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(statusUiCheckout) {
@@ -66,7 +70,12 @@ fun PembayaranScreen(
                 tampilDialog = false
                 navigateToNota(statusUiCheckout.idNota)
             }
-            is StatusUiCheckout.Error -> tampilDialog = false
+            // Contoh "Stok Toner Niacinamide 100 ml tidak mencukupi" (KSR-09) ditampilkan
+            // dengan snackbar (SRS 4.1). "Coba Lagi" membuka dialog konfirmasi lagi (KSR-08)
+            is StatusUiCheckout.Error -> {
+                tampilDialog = false
+                snackbarHostState.tampilkanPesan(statusUiCheckout.pesan, labelCobaLagi) { tampilDialog = true }
+            }
             else -> Unit
         }
     }
@@ -79,6 +88,7 @@ fun PembayaranScreen(
                 modifier = Modifier.statusBarsPadding()
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
@@ -186,22 +196,6 @@ fun PembayaranBody(
             )
         }
 
-        // Contoh "Stok Toner Niacinamide 100 ml tidak mencukupi" (KSR-09, prototype Figma)
-        if (statusUiCheckout is StatusUiCheckout.Error) {
-            Spacer(Modifier.height(jarak))
-            Surface(
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_sedang)),
-                color = MaterialTheme.colorScheme.errorContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = statusUiCheckout.pesan,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
-                )
-            }
-        }
         Spacer(Modifier.height(jarak))
 
         TombolUtama(
