@@ -54,6 +54,7 @@ fun ProfilScreen(
 ) {
     val statusUiLogout = viewModel.statusUiLogout
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(statusUiLogout) {
@@ -67,8 +68,8 @@ fun ProfilScreen(
             // Gagal, contoh server tidak bisa dihubungi -> tampilkan dengan snackbar
             is StatusUiLogout.Error -> {
                 tampilDialogLogout = false
-                snackbarHostState.showSnackbar(statusUiLogout.pesan)
                 viewModel.resetStatusLogout()
+                snackbarHostState.tampilkanPesan(statusUiLogout.pesan, labelCobaLagi, onCobaLagi = viewModel::logout)
             }
             else -> Unit
         }
