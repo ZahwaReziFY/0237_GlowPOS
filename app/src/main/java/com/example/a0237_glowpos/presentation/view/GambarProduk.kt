@@ -1,5 +1,9 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -35,24 +39,35 @@ fun GambarProduk(
     modifier: Modifier = Modifier,
     ukuranIkon: Dp = 24.dp
 ) {
+    // true setelah foto berhasil dimuat
+    var fotoTampil by remember(model) { mutableStateOf(false) }
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(bentuk)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .background(
+                if (fotoTampil) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.secondaryContainer
+            )
     ) {
-        // Gambar default
-        Icon(
-            imageVector = Icons.Filled.Image,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(ukuranIkon)
-        )
+        // Gambar default, tampil selama foto belum ada atau gagal dimuat
+        if (!fotoTampil) {
+            Icon(
+                imageVector = Icons.Filled.Image,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(ukuranIkon)
+            )
+        }
         if (model != null) {
+            // Foto ditampilkan utuh tanpa terpotong, berapa pun rasio ukurannya.
+            // Sisa ruang di samping atau atas-bawah berwarna putih
             AsyncImage(
                 model = model,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
+                onSuccess = { fotoTampil = true },
+                onError = { fotoTampil = false },
                 modifier = Modifier.fillMaxSize()
             )
         }
