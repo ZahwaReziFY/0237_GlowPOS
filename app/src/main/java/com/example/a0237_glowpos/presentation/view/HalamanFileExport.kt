@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ fun FileExportScreen(
     viewModel: FileExportViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val penanda = rememberPenandaMuncul()
     // Nama file yang akan dihapus; tidak null berarti dialog konfirmasi tampil
     var fileAkanDihapus by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -104,11 +107,13 @@ fun FileExportScreen(
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        items(items = status.file, key = { it.namaFile }) { file ->
+                        // Muncul bergantian, jeda 50 ms per item
+                        itemsIndexed(items = status.file, key = { _, file -> file.namaFile }) { indeks, file ->
                             KartuFileExport(
                                 file = file,
                                 onClick = { navigateToPenampilFile(file.namaFile) },
-                                onHapusClick = { fileAkanDihapus = file.namaFile }
+                                onHapusClick = { fileAkanDihapus = file.namaFile },
+                                modifier = Modifier.munculBertahap(indeks, file.namaFile, penanda)
                             )
                         }
                     }
@@ -140,13 +145,16 @@ fun KartuFileExport(
     // Ukuran dalam KB, dibulatkan ke atas, minimal 1 KB
     val ukuranKb = ((file.ukuranByte + 1023) / 1024).coerceAtLeast(1).toInt()
 
+    val sumber = remember { MutableInteractionSource() }
     Card(
+        onClick = onClick,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
+            .efekTekan(sumber)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
