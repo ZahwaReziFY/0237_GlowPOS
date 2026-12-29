@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.view
 
+import com.example.a0237_glowpos.presentation.viewmodel.PESAN_GAGAL_TERHUBUNG
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val statusUiLogin = viewModel.statusUiLogin
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Tampilkan pesan awal dengan snackbar (SRS 4.1)
@@ -55,6 +57,10 @@ fun LoginScreen(
         if (statusUiLogin is StatusUiLogin.Success) {
             viewModel.resetStatus()
             navigateToBeranda()
+        }
+        // Server tidak bisa dihubungi -> snackbar dengan tombol "Coba Lagi" (SRS 4.1, UMUM-04)
+        if (statusUiLogin is StatusUiLogin.Error && statusUiLogin.pesan == PESAN_GAGAL_TERHUBUNG) {
+            snackbarHostState.tampilkanPesan(statusUiLogin.pesan, labelCobaLagi, onCobaLagi = viewModel::login)
         }
     }
 
@@ -122,8 +128,8 @@ fun FormLogin(
                 onDone = onLoginClick
             )
 
-            // AUTH-07: "Email atau password salah" atau "Tidak dapat terhubung ke server"
-            if (statusUiLogin is StatusUiLogin.Error) {
+            // AUTH-07: "Email atau password salah" tampil di bawah form
+            if (statusUiLogin is StatusUiLogin.Error && statusUiLogin.pesan != PESAN_GAGAL_TERHUBUNG) {
                 Text(
                     text = statusUiLogin.pesan,
                     color = MaterialTheme.colorScheme.error,
