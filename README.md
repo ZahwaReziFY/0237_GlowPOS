@@ -32,13 +32,14 @@ Di luar ruang lingkup versi 1.0: scan barcode, payment gateway, cetak struk, mod
 | Desain wireframe dan prototype Figma | – | Selesai |
 | Setup proyek | Selesai | Selesai |
 | Autentikasi & Profil (register, login, refresh token, logout, profil) | Selesai | Selesai |
-| Beranda (Dashboard): omzet hari ini, stok menipis | Selesai | Sedang dikerjakan |
-| Manajemen Kategori (CRUDS) | Selesai | Belum dimulai |
-| Manajemen Produk (CRUDS, foto) | Selesai | Belum dimulai |
-| Kasir & Checkout (keranjang, tunai/QRIS) | Selesai | Belum dimulai |
-| Transaksi / Nota (lihat, batalkan, hapus) | Selesai | Belum dimulai |
-| Laporan Penjualan (CRUDS, hitung ulang) | Selesai | Belum dimulai |
-| File Lokal (export CSV, buka, hapus) | – | Belum dimulai |
+| Beranda (Dashboard): omzet hari ini, stok menipis | Selesai | Selesai |
+| Manajemen Kategori (CRUDS) | Selesai | Selesai |
+| Manajemen Produk (CRUDS, foto) | Selesai | Selesai |
+| Kasir & Checkout (keranjang, tunai/QRIS) | Selesai | Selesai |
+| Transaksi / Nota (lihat, batalkan, hapus) | Selesai | Selesai |
+| Laporan Penjualan (CRUDS, hitung ulang) | Selesai | Selesai |
+| File Lokal (export CSV, buka, hapus) | – | Selesai |
+| Pengujian seluruh alur sesuai SRS | Selesai | Selesai |
 
 Status yang dipakai: *Belum dimulai*, *Sedang dikerjakan*, *Selesai*. Tanda "–" berarti tidak ada bagian di sisi tersebut (File Lokal hanya di Android).
 
@@ -83,9 +84,27 @@ Minggu 1 dan 2 dikerjakan di luar repository (dokumen SRS dan desain Figma).
   - kembali ke Login dengan pesan "Sesi berakhir, silakan login kembali" saat refresh token tidak berlaku;
   - `targetSdk` 36 agar aplikasi dapat mengakses backend lokal di emulator Android 17.
 
-### Minggu 6 (rencana, tanggal: 22/12/2026)
-- **Android:** halaman Beranda (Dashboard) dengan bottom navigation bar, Kategori, Produk (foto dari galeri), Kasir, Pembayaran, Riwayat dan Detail Nota, Laporan, File Export CSV, dan Penampil File.
-- **Pengujian dan finalisasi:** uji seluruh alur dengan backend, menyiapkan akun demo, dan melengkapi README.
+### Minggu 6 (tanggal: 22/12/2026)
+- **Android:**
+  - halaman Beranda (Dashboard) dengan omzet dan transaksi hari ini, daftar stok menipis, tombol pintas Kasir, dan ikon Profil;
+  - bottom navigation bar dengan lima menu: Beranda, Produk, Kasir, Nota, dan Laporan;
+  - Daftar Kategori dan Form Kategori (tambah, ubah, hapus, cari);
+  - Daftar Produk, Detail Produk, dan Form Produk dengan foto dari galeri, filter kategori, dan pencarian;
+  - halaman Kasir (katalog dua kolom, keranjang, tombol tambah dan kurang jumlah) dan Pembayaran (tunai atau QRIS, kembalian otomatis, dialog konfirmasi);
+  - Riwayat Nota dan Detail Nota (batalkan dengan alasan, hapus nota BATAL);
+  - Daftar Laporan, Form Laporan (harian atau bulanan, ubah judul), dan Detail Laporan (hitung ulang, hapus);
+  - export laporan ke CSV di penyimpanan pribadi aplikasi per akun, halaman File Export, dan Penampil File berbentuk tabel.
+
+### Minggu 7 (tanggal: 29/12/2026)
+- **Android:**
+  - logo monogram G untuk ikon aplikasi, Splash, Login, dan Register, serta Splash yang menyatu dengan splash bawaan Android 12 ke atas;
+  - animasi dan umpan balik: efek tekan, item daftar muncul bergantian, angka beranimasi, getaran ringan, dan bottom bar yang tidak berkedip saat pindah menu;
+  - tampilan Beranda baru dengan kartu ringkasan berikon dan foto produk pada daftar stok menipis;
+  - pesan error umum dan error koneksi lewat snackbar dengan tombol "Coba Lagi", orientasi potret, pemisah ribuan pada kolom uang, dan kartu pembayaran berhasil di Detail Nota;
+  - review dan perapian kode: komponen bersama, konstanta di satu tempat, ukuran dari `dimens.xml`, dan log jaringan tanpa password atau token;
+  - pengujian seluruh alur aplikasi bersama backend dengan 91 poin checklist sesuai SRS.
+- **Backend:** endpoint dashboard ikut mengirim foto produk pada daftar stok menipis.
+- **Persiapan presentasi:** menyiapkan akun demo dan melengkapi README.
 
 ## 5. Langkah Instalasi
 
@@ -111,9 +130,8 @@ Akun demo hanya disiapkan untuk presentasi. Akun baru selalu dimulai kosong.
 
 | Email | Password |
 |---|---|
-| (isi) | (isi) |
+| wawa@mail.com | rahasia123 |
 
 ## 7. Struktur Dokumentasi
 
-- SRS lengkap: `SRS_GlowPOS.pdf` (versi 0.2).
 - Dokumentasi API: README di 0237_API_GlowPOS.
