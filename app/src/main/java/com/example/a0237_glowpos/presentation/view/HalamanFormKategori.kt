@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +40,8 @@ fun FormKategoriScreen(
     modifier: Modifier = Modifier,
     viewModel: FormKategoriViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val statusUiSimpan = viewModel.statusUiSimpanKategori
     val pesanBerhasil = stringResource(
         if (viewModel.modeEdit) R.string.kategori_diubah else R.string.kategori_ditambahkan
@@ -46,6 +51,11 @@ fun FormKategoriScreen(
     LaunchedEffect(statusUiSimpan) {
         if (statusUiSimpan is StatusUiSimpanKategori.Success) {
             navigateBackDenganPesan(pesanBerhasil)
+        }
+        // Error umum ditampilkan dengan snackbar (SRS 4.1), dengan tombol "Coba Lagi"
+        // jika server tidak bisa dihubungi (UMUM-04)
+        if (statusUiSimpan is StatusUiSimpanKategori.Error) {
+            snackbarHostState.tampilkanPesan(statusUiSimpan.pesan, labelCobaLagi, onCobaLagi = viewModel::simpanKategori)
         }
     }
 
@@ -57,6 +67,7 @@ fun FormKategoriScreen(
                 modifier = Modifier.statusBarsPadding()
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
@@ -122,15 +133,6 @@ fun FormKategoriBody(
                 onDone = onSaveClick
             )
 
-            // Error umum dari server, contoh "Tidak dapat terhubung ke server"
-            if (statusUiSimpan is StatusUiSimpanKategori.Error) {
-                Text(
-                    text = statusUiSimpan.pesan,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
-                )
-            }
         }
 
         Spacer(Modifier.height(jarak))
