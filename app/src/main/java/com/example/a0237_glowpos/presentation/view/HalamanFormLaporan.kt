@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -191,6 +192,7 @@ private fun FormBuatLaporan(viewModel: FormLaporanViewModel, enabled: Boolean) {
         )
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
         var terbuka by remember { mutableStateOf(false) }
+        // Daftar bulan muncul dari kolom yang diketuk (DropdownMenu Material 3)
         Box {
             KolomPilih(
                 teks = viewModel.bulan?.let { formatBulan(it) },
@@ -280,12 +282,16 @@ private fun KolomPilih(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Surface(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
+            .efekTekan(sumber)
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
