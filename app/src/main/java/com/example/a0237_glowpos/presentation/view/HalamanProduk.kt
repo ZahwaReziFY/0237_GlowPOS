@@ -1,5 +1,10 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.ripple
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -217,11 +222,19 @@ fun ChipFilter(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
+    // Warna chip berpindah dengan halus, 200 ms ease-out
+    val warnaLatar by animateColorAsState(
+        targetValue = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+        animationSpec = tweenKeluar(DURASI_SINGKAT),
+        label = "latar_chip"
+    )
     Box(
         modifier = modifier
+            .efekTekan(sumber)
             .clip(CircleShape)
-            .background(if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
+            .background(warnaLatar)
+            .clickable(interactionSource = sumber, indication = ripple(), onClick = onClick)
             .padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = dimensionResource(R.dimen.padding_small))
     ) {
         Text(
@@ -238,6 +251,7 @@ fun DaftarProduk(
     onProdukClick: (Produk) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val penanda = rememberPenandaMuncul()
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
         contentPadding = PaddingValues(
@@ -247,8 +261,13 @@ fun DaftarProduk(
         ),
         modifier = modifier.fillMaxSize()
     ) {
-        items(items = daftar, key = { it.id }) { produk ->
-            ItemProduk(produk = produk, onClick = { onProdukClick(produk) })
+        // Muncul bergantian, jeda 50 ms per item
+        itemsIndexed(items = daftar, key = { _, produk -> produk.id }) { indeks, produk ->
+            ItemProduk(
+                produk = produk,
+                onClick = { onProdukClick(produk) },
+                modifier = Modifier.munculBertahap(indeks, produk.id, penanda)
+            )
         }
     }
 }
@@ -271,13 +290,16 @@ fun ItemProduk(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Card(
+        onClick = onClick,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
+            .efekTekan(sumber)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
