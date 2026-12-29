@@ -1,5 +1,14 @@
 package com.example.a0237_glowpos.presentation.uicontroller
 
+import com.example.a0237_glowpos.presentation.view.tweenKeluar
+import com.example.a0237_glowpos.presentation.view.daftarMenuUtama
+import com.example.a0237_glowpos.presentation.view.DURASI_SINGKAT
+import com.example.a0237_glowpos.presentation.view.DURASI_PANJANG
+import com.example.a0237_glowpos.presentation.view.DURASI_NORMAL
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -111,6 +120,12 @@ private fun NavHostController.keMenuUtama(menu: DestinasiNavigasi) {
     }
 }
 
+// true jika berpindah dari satu menu bottom navigation ke menu lain
+private fun antarMenuUtama(dari: String?, ke: String?): Boolean {
+    val ruteMenu = daftarMenuUtama.map { it.route }
+    return dari in ruteMenu && ke in ruteMenu
+}
+
 // Navigasi antarhalaman dengan Navigation Compose (SRS 2.5)
 @Composable
 fun HostNavigasi(
@@ -120,7 +135,23 @@ fun HostNavigasi(
     NavHost(
         navController = navController,
         startDestination = DestinasiSplash.route,
-        modifier = modifier
+        modifier = modifier,
+        // Halaman baru memudar masuk dan bergeser sedikit dari kanan, 300 ms ease-out.
+        // Antarmenu bottom navigation cukup memudar
+        enterTransition = {
+            if (antarMenuUtama(initialState.destination.route, targetState.destination.route)) {
+                fadeIn(tweenKeluar(DURASI_NORMAL))
+            } else {
+                fadeIn(tweenKeluar(DURASI_PANJANG)) +
+                    slideInHorizontally(tweenKeluar(DURASI_PANJANG)) { lebar -> lebar / 10 }
+            }
+        },
+        exitTransition = { fadeOut(tweenKeluar(DURASI_SINGKAT)) },
+        popEnterTransition = { fadeIn(tweenKeluar(DURASI_PANJANG)) },
+        popExitTransition = {
+            fadeOut(tweenKeluar(DURASI_SINGKAT)) +
+                slideOutHorizontally(tweenKeluar(DURASI_SINGKAT)) { lebar -> lebar / 10 }
+        }
     ) {
         // ---------- SPLASH ----------
         composable(DestinasiSplash.route) {
