@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -51,6 +53,9 @@ fun FileExportScreen(
     viewModel: FileExportViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar dijalankan di cakupan halaman, supaya tidak ikut berhenti saat
+    // status direset (kunci LaunchedEffect berubah)
+    val cakupan = rememberCoroutineScope()
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     val penanda = rememberPenandaMuncul()
     // Nama file yang akan dihapus; tidak null berarti dialog konfirmasi tampil
@@ -68,7 +73,9 @@ fun FileExportScreen(
             fileAkanDihapus = null
             viewModel.hapusPesan()
             // "Coba Lagi" membuka lagi dialog konfirmasi hapus
-            snackbarHostState.tampilkanPesan(pesan, labelCobaLagi) { fileAkanDihapus = gagalDihapus }
+            cakupan.launch {
+                snackbarHostState.tampilkanPesan(pesan, labelCobaLagi) { fileAkanDihapus = gagalDihapus }
+            }
         }
     }
 
