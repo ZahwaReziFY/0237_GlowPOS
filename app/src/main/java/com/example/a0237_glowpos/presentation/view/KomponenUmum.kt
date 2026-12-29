@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +71,31 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+
+// ===================== LOGO GLOWPOS =====================
+// Logo monogram G dan nama aplikasi, dipakai di Login dan Register
+@Composable
+fun LogoGlowPOS(
+    modifier: Modifier = Modifier,
+    ukuranLogo: Dp = 40.dp
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        Image(
+            painter = painterResource(R.drawable.logo_glowpos),
+            contentDescription = null,
+            modifier = Modifier.size(ukuranLogo)
+        )
+        Spacer(Modifier.width(dimensionResource(R.dimen.padding_small)))
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
 
 // ===================== TOP BAR DENGAN TOMBOL KEMBALI =====================
 // Halaman selain menu utama punya judul dan tombol kembali (SRS 4.1).
