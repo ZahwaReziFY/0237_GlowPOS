@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +69,7 @@ fun KasirScreen(
     viewModel: KasirViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val penanda = rememberPenandaMuncul()
     var idItemAkanDihapus by rememberSaveable { mutableStateOf<Int?>(null) }
     var tampilDialogKosongkan by rememberSaveable { mutableStateOf(false) }
 
@@ -159,10 +163,13 @@ fun KasirScreen(
                             }
                         }
                     } else {
-                        items(status.produk.chunked(2)) { baris ->
+                        // Baris katalog muncul bergantian, jeda 50 ms per baris
+                        itemsIndexed(status.produk.chunked(2)) { indeks, baris ->
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_large))
+                                modifier = Modifier
+                                    .munculBertahap(indeks, "katalog_${baris.first().id}", penanda)
+                                    .padding(horizontal = dimensionResource(R.dimen.padding_large))
                             ) {
                                 baris.forEach { produk ->
                                     KartuKatalog(
@@ -226,14 +233,17 @@ fun KasirScreen(
                             }
                         }
                     } else {
-                        items(items = status.keranjang.items, key = { it.id }) { item ->
+                        // Item keranjang muncul bergantian, jeda 50 ms per item
+                        itemsIndexed(items = status.keranjang.items, key = { _, item -> item.id }) { indeks, item ->
                             KartuItemKeranjang(
                                 item = item,
                                 enabled = !viewModel.sedangMemproses,
                                 onKurangiClick = { viewModel.kurangiJumlah(item) },
                                 onTambahClick = { viewModel.tambahJumlah(item) },
                                 onHapusClick = { idItemAkanDihapus = item.id },
-                                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_large))
+                                modifier = Modifier
+                                    .munculBertahap(indeks, "keranjang_${item.id}", penanda)
+                                    .padding(horizontal = dimensionResource(R.dimen.padding_large))
                             )
                         }
                     }
@@ -289,15 +299,23 @@ fun KartuKatalog(
     modifier: Modifier = Modifier
 ) {
     val stokHabis = produk.stok == 0
+    val sumber = remember { MutableInteractionSource() }
 
     Card(
+        onClick = onClick,
+        // Produk stok 0 ditandai dan tidak dapat ditambahkan (KSR-01)
+        enabled = enabled && !stokHabis,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            disabledContainerColor = MaterialTheme.colorScheme.surface,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, disabledElevation = 2.dp),
         modifier = modifier
-            // Produk stok 0 ditandai dan tidak dapat ditambahkan (KSR-01)
+            .efekTekan(sumber)
             .alpha(if (stokHabis) 0.6f else 1f)
-            .clickable(enabled = enabled && !stokHabis, onClick = onClick)
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
             GambarProduk(
@@ -351,6 +369,7 @@ fun KartuItemKeranjang(
     onHapusClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumberHapus = remember { MutableInteractionSource() }
     KartuPutih(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
@@ -370,7 +389,13 @@ fun KartuItemKeranjang(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier
                         .padding(top = 4.dp)
-                        .clickable(enabled = enabled, onClick = onHapusClick)
+                        .efekTekan(sumberHapus)
+                        .clickable(
+                            interactionSource = sumberHapus,
+                            indication = ripple(),
+                            enabled = enabled,
+                            onClick = onHapusClick
+                        )
                 )
             }
             Spacer(Modifier.width(dimensionResource(R.dimen.padding_small)))
@@ -410,12 +435,15 @@ private fun TombolJumlah(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.size(32.dp)
+        modifier = Modifier
+            .efekTekan(sumber)
+            .size(32.dp)
     ) {
-        IconButton(onClick = onClick, enabled = enabled) {
+        IconButton(onClick = onClick, enabled = enabled, interactionSource = sumber) {
             ikon()
         }
     }
