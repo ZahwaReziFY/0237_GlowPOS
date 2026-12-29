@@ -238,22 +238,13 @@ fun DetailNotaBody(
         Spacer(Modifier.height(jarak))
 
         // LUNAS -> "Batalkan" (NOTA-04); BATAL -> "Hapus" (NOTA-05)
-        Button(
+        TombolKapsul(
+            teks = stringResource(if (batal) R.string.hapus else R.string.batalkan),
             onClick = if (batal) onHapusClick else onBatalkanClick,
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(dimensionResource(R.dimen.tinggi_tombol))
-        ) {
-            Text(
-                text = stringResource(if (batal) R.string.hapus else R.string.batalkan),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
+            warnaLatar = MaterialTheme.colorScheme.error,
+            warnaTeks = MaterialTheme.colorScheme.onError,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(jarak))
     }
 }
@@ -301,7 +292,8 @@ fun DialogBatalNota(
     Dialog(onDismissRequest = { if (!sedangMemuat) onBatal() }) {
         Surface(
             shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
-            color = MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.munculDialog()
         ) {
             Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
                 Text(
@@ -321,20 +313,14 @@ fun DialogBatalNota(
                 )
                 Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                    Button(
+                    TombolKapsul(
+                        teks = stringResource(R.string.batal),
                         onClick = onBatal,
                         enabled = !sedangMemuat,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(dimensionResource(R.dimen.tinggi_tombol))
-                    ) {
-                        Text(stringResource(R.string.batal), style = MaterialTheme.typography.titleMedium)
-                    }
+                        warnaLatar = MaterialTheme.colorScheme.surfaceVariant,
+                        warnaTeks = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
                     TombolUtama(
                         teks = stringResource(R.string.ya),
                         onClick = onYa,
