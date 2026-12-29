@@ -1,5 +1,12 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.animation.animateContentSize
@@ -193,6 +200,7 @@ fun KolomIsian(
     trailingIcon: (@Composable () -> Unit)? = null,
     onDone: () -> Unit = {}
 ) {
+    val pengaturFokus = LocalFocusManager.current
     // Tinggi kolom berubah halus saat pesan error muncul atau hilang
     Column(modifier = modifier.fillMaxWidth().animateContentSize(tweenKeluar(DURASI_SINGKAT))) {
         Text(
@@ -214,7 +222,11 @@ fun KolomIsian(
             visualTransformation = visualTransformation,
             trailingIcon = trailingIcon,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            // Tombol Done/Selesai menutup keyboard
+            keyboardActions = KeyboardActions(onDone = {
+                pengaturFokus.clearFocus()
+                onDone()
+            }),
             shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -287,12 +299,15 @@ fun TombolUtama(
     enabled: Boolean = true,
     sedangMemuat: Boolean = false,
     // Ikon opsional di kiri teks, misalnya ikon Kasir di Beranda
-    ikon: ImageVector? = null
+    ikon: ImageVector? = null,
+    // Warna latar, merah untuk aksi yang menghapus data
+    warnaLatar: Color = MaterialTheme.colorScheme.primary
 ) {
     val sumber = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled && !sedangMemuat,
+        colors = ButtonDefaults.buttonColors(containerColor = warnaLatar),
         shape = CircleShape,
         interactionSource = sumber,
         modifier = modifier
@@ -394,13 +409,25 @@ fun TampilanGagal(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        IkonStatus(ikon = Icons.Outlined.CloudOff)
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
         Text(
             text = pesan,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+        // Petunjuk singkat jika server tidak bisa dihubungi
+        if (pesan == PESAN_GAGAL_TERHUBUNG) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.petunjuk_server),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
         TombolUtama(teks = stringResource(R.string.coba_lagi), onClick = onCobaLagi)
     }
 }
@@ -412,7 +439,9 @@ fun DialogKonfirmasi(
     pesan: String,
     onYa: () -> Unit,
     onBatal: () -> Unit,
-    sedangMemuat: Boolean = false
+    sedangMemuat: Boolean = false,
+    // true untuk aksi yang menghapus atau membatalkan data: ikon peringatan dan tombol "Ya" merah
+    berbahaya: Boolean = true
 ) {
     val getar = LocalHapticFeedback.current
     Dialog(onDismissRequest = { if (!sedangMemuat) onBatal() }) {
@@ -422,6 +451,15 @@ fun DialogKonfirmasi(
             modifier = Modifier.munculDialog()
         ) {
             Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
+                if (berbahaya) {
+                    IkonStatus(
+                        ikon = Icons.Outlined.ErrorOutline,
+                        warnaLatar = MaterialTheme.colorScheme.errorContainer,
+                        warnaIkon = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                }
                 Text(
                     text = pesan,
                     style = MaterialTheme.typography.titleMedium,
@@ -444,6 +482,7 @@ fun DialogKonfirmasi(
                             getar.performHapticFeedback(HapticFeedbackType.ContextClick)
                             onYa()
                         },
+                        warnaLatar = if (berbahaya) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         sedangMemuat = sedangMemuat,
                         modifier = Modifier.weight(1f)
                     )
@@ -495,12 +534,32 @@ fun TampilanKosong(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        IkonStatus(ikon = Icons.Outlined.Inventory2)
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
         Text(
             text = pesan,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+// Ikon dalam lingkaran Blush untuk tampilan kosong dan gagal
+@Composable
+fun IkonStatus(
+    ikon: ImageVector,
+    modifier: Modifier = Modifier,
+    warnaLatar: Color = MaterialTheme.colorScheme.secondaryContainer,
+    warnaIkon: Color = MaterialTheme.colorScheme.onSecondaryContainer
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(64.dp)
+            .background(warnaLatar, CircleShape)
+    ) {
+        Icon(imageVector = ikon, contentDescription = null, tint = warnaIkon, modifier = Modifier.size(32.dp))
     }
 }
 
@@ -567,6 +626,38 @@ fun TeksAngka(
         modifier = modifier
     ) { (_, teksTampil) ->
         Text(text = teksTampil, style = style, color = color)
+    }
+}
+
+// ===================== PEMISAH RIBUAN =====================
+// Angka uang tampil dengan titik ribuan saat diketik, contoh 100000 -> 100.000.
+// Nilai yang disimpan tetap angka tanpa titik
+object PemisahRibuan : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val asli = text.text
+        if (asli.isEmpty() || !asli.all { it.isDigit() }) {
+            return TransformedText(text, OffsetMapping.Identity)
+        }
+        val hasil = StringBuilder()
+        val keTampil = IntArray(asli.length + 1)
+        val keAsli = mutableListOf<Int>()
+        asli.forEachIndexed { indeks, angka ->
+            if (indeks > 0 && (asli.length - indeks) % 3 == 0) {
+                hasil.append('.')
+                keAsli.add(indeks)
+            }
+            keTampil[indeks] = hasil.length
+            keAsli.add(indeks)
+            hasil.append(angka)
+        }
+        keTampil[asli.length] = hasil.length
+        keAsli.add(asli.length)
+
+        val pemetaan = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int = keTampil[offset.coerceIn(0, asli.length)]
+            override fun transformedToOriginal(offset: Int): Int = keAsli[offset.coerceIn(0, hasil.length)]
+        }
+        return TransformedText(AnnotatedString(hasil.toString()), pemetaan)
     }
 }
 
