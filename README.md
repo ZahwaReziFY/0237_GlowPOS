@@ -83,7 +83,7 @@ Minggu 1 dan 2 dikerjakan di luar repository (dokumen SRS dan desain Figma).
   - kembali ke Login dengan pesan "Sesi berakhir, silakan login kembali" saat refresh token tidak berlaku;
   - `targetSdk` 36 agar aplikasi dapat mengakses backend lokal di emulator Android 17.
 
-### Minggu 6 (rencana, tanggal: 22/12/2026)
+### Minggu 6 (tanggal: 22/12/2026)
 - **Android:** halaman Beranda (Dashboard) dengan bottom navigation bar, Kategori, Produk (foto dari galeri), Kasir, Pembayaran, Riwayat dan Detail Nota, Laporan, File Export CSV, dan Penampil File.
 - **Pengujian dan finalisasi:** uji seluruh alur dengan backend, menyiapkan akun demo, dan melengkapi README.
 
