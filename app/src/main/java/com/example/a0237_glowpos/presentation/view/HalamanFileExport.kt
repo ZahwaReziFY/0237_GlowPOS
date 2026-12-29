@@ -51,6 +51,7 @@ fun FileExportScreen(
     viewModel: FileExportViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val penanda = rememberPenandaMuncul()
     // Nama file yang akan dihapus; tidak null berarti dialog konfirmasi tampil
     var fileAkanDihapus by rememberSaveable { mutableStateOf<String?>(null) }
@@ -63,9 +64,11 @@ fun FileExportScreen(
     LaunchedEffect(viewModel.pesan) {
         val pesan = viewModel.pesan
         if (pesan != null) {
+            val gagalDihapus = fileAkanDihapus
             fileAkanDihapus = null
             viewModel.hapusPesan()
-            snackbarHostState.showSnackbar(pesan)
+            // "Coba Lagi" membuka lagi dialog konfirmasi hapus
+            snackbarHostState.tampilkanPesan(pesan, labelCobaLagi) { fileAkanDihapus = gagalDihapus }
         }
     }
 
