@@ -224,7 +224,7 @@ fun DetailLaporanBody(
 
         // FILE-01 "Export CSV" dan LAP-06 "Hitung Ulang" (prototype Figma)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TombolWarna(
+            TombolKapsul(
                 teks = stringResource(R.string.export_csv),
                 onClick = onExportClick,
                 enabled = !sedangMemproses,
@@ -232,7 +232,7 @@ fun DetailLaporanBody(
                 warnaTeks = MaterialTheme.colorScheme.onSecondary,
                 modifier = Modifier.weight(1f)
             )
-            TombolWarna(
+            TombolKapsul(
                 teks = stringResource(R.string.hitung_ulang),
                 onClick = onHitungUlangClick,
                 enabled = !sedangMemproses,
@@ -251,7 +251,7 @@ fun DetailLaporanBody(
                 enabled = !sedangMemproses,
                 modifier = Modifier.weight(1f)
             )
-            TombolWarna(
+            TombolKapsul(
                 teks = stringResource(R.string.hapus),
                 onClick = onHapusClick,
                 enabled = !sedangMemproses,
@@ -290,25 +290,4 @@ private fun BarisLaporan(label: String, nilai: String) {
 @Composable
 private fun GarisLaporan() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-}
-
-// Tombol kapsul dengan warna latar tertentu
-@Composable
-private fun TombolWarna(
-    teks: String,
-    onClick: () -> Unit,
-    enabled: Boolean,
-    warnaLatar: Color,
-    warnaTeks: Color,
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = warnaLatar, contentColor = warnaTeks),
-        modifier = modifier.height(dimensionResource(R.dimen.tinggi_tombol))
-    ) {
-        Text(teks, style = MaterialTheme.typography.titleMedium)
-    }
 }
