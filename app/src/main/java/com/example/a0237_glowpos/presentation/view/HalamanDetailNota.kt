@@ -58,6 +58,7 @@ fun DetailNotaScreen(
     viewModel: DetailNotaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogBatal by rememberSaveable { mutableStateOf(false) }
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiAksi = viewModel.statusUiAksiNota
@@ -81,10 +82,18 @@ fun DetailNotaScreen(
                 navigateBackDenganPesan(pesanDihapus)
             }
             is StatusUiAksiNota.Error -> {
+                val dariBatal = tampilDialogBatal
                 tampilDialogBatal = false
                 tampilDialogHapus = false
                 viewModel.resetStatusAksi()
-                snackbarHostState.showSnackbar(statusUiAksi.pesan)
+                // "Coba Lagi" membuka lagi dialog yang tadi dipakai
+                snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
+                    if (dariBatal) {
+                        tampilDialogBatal = true
+                    } else {
+                        tampilDialogHapus = true
+                    }
+                }
             }
             else -> Unit
         }
