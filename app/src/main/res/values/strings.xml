@@ -181,7 +181,6 @@
     <string name="edit">Edit</string>
     <string name="hapus">Hapus</string>
     <string name="kembali">Kembali</string>
-    <string name="cari">Cari</string>
     <string name="coba_lagi">Coba Lagi</string>
 
     <!-- Dialog konfirmasi (SRS 4.1: tombol "Ya" dan "Batal") -->
@@ -190,7 +189,5 @@
 
     <!-- Pesan umum -->
     <string name="memuat">Memuat…</string>
-    <string name="gagal_terhubung">Tidak dapat terhubung ke server</string>
     <string name="sesi_berakhir">Sesi berakhir, silakan login kembali</string>
-    <string name="wajib_diisi">Wajib diisi</string>
 </resources>

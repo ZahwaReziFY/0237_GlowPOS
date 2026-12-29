@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.AnnotatedString
@@ -419,7 +420,7 @@ fun TampilanGagal(
         )
         // Petunjuk singkat jika server tidak bisa dihubungi
         if (pesan == PESAN_GAGAL_TERHUBUNG) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
             Text(
                 text = stringResource(R.string.petunjuk_server),
                 style = MaterialTheme.typography.bodyMedium,
@@ -563,6 +564,38 @@ fun IkonStatus(
     }
 }
 
+// ===================== BARIS LABEL DAN NILAI =====================
+// Label di kiri, nilai tebal di kanan (prototype Figma). Dipakai di Detail Produk,
+// Detail Nota, Detail Laporan, dan Profil
+@Composable
+fun BarisLabelNilai(label: String, nilai: String, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = dimensionResource(R.dimen.padding_small))
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(dimensionResource(R.dimen.padding_medium)))
+        Text(
+            text = nilai,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+// Garis tipis di antara baris
+@Composable
+fun GarisPemisah(modifier: Modifier = Modifier) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = modifier)
+}
+
 // ===================== BADGE =====================
 // Label kecil berbentuk kapsul, contoh badge kategori, "Stok menipis",
 // dan "Stok habis" (PRD-04, prototype Figma)
@@ -582,6 +615,9 @@ fun BadgeLabel(
     }
 }
 
+// Stok kurang dari atau sama dengan 5 dianggap menipis (PRD-04, DSB-02)
+const val BATAS_STOK_MENIPIS = 5
+
 // Badge stok: 0 -> "Stok habis", 1–5 -> "Stok menipis", di atas 5 tidak ada badge (PRD-04)
 @Composable
 fun BadgeStok(stok: Int, modifier: Modifier = Modifier) {
@@ -592,7 +628,7 @@ fun BadgeStok(stok: Int, modifier: Modifier = Modifier) {
             warnaTeks = MaterialTheme.colorScheme.onError,
             modifier = modifier
         )
-        stok <= 5 -> BadgeLabel(
+        stok <= BATAS_STOK_MENIPIS -> BadgeLabel(
             teks = stringResource(R.string.label_stok_menipis),
             warnaLatar = MaterialTheme.colorScheme.tertiary,
             warnaTeks = MaterialTheme.colorScheme.onTertiary,

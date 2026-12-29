@@ -9,6 +9,13 @@ import androidx.compose.ui.unit.sp
 // Tipografi GlowPOS sesuai prototype Figma:
 // judul tebal, label tombol semi-tebal, teks isi regular
 val Typography = Typography(
+    // Nama aplikasi di halaman Splash
+    displaySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 34.sp,
+        lineHeight = 40.sp
+    ),
     // Judul besar halaman, contoh "Halo, Owner"
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
