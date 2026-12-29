@@ -1,5 +1,17 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.example.a0237_glowpos.presentation.viewmodel.PESAN_GAGAL_TERHUBUNG
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarDuration
@@ -181,7 +193,8 @@ fun KolomIsian(
     trailingIcon: (@Composable () -> Unit)? = null,
     onDone: () -> Unit = {}
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    // Tinggi kolom berubah halus saat pesan error muncul atau hilang
+    Column(modifier = modifier.fillMaxWidth().animateContentSize(tweenKeluar(DURASI_SINGKAT))) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
@@ -272,7 +285,9 @@ fun TombolUtama(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    sedangMemuat: Boolean = false
+    sedangMemuat: Boolean = false,
+    // Ikon opsional di kiri teks, misalnya ikon Kasir di Beranda
+    ikon: ImageVector? = null
 ) {
     val sumber = remember { MutableInteractionSource() }
     Button(
@@ -292,6 +307,10 @@ fun TombolUtama(
                 modifier = Modifier.size(22.dp)
             )
         } else {
+            if (ikon != null) {
+                Icon(imageVector = ikon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(dimensionResource(R.dimen.padding_small)))
+            }
             Text(text = teks, style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -395,6 +414,7 @@ fun DialogKonfirmasi(
     onBatal: () -> Unit,
     sedangMemuat: Boolean = false
 ) {
+    val getar = LocalHapticFeedback.current
     Dialog(onDismissRequest = { if (!sedangMemuat) onBatal() }) {
         Surface(
             shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
@@ -419,7 +439,11 @@ fun DialogKonfirmasi(
                     )
                     TombolUtama(
                         teks = stringResource(R.string.ya),
-                        onClick = onYa,
+                        // Getaran ringan sebagai tanda aksi diterima
+                        onClick = {
+                            getar.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onYa()
+                        },
                         sedangMemuat = sedangMemuat,
                         modifier = Modifier.weight(1f)
                     )
@@ -515,6 +539,34 @@ fun BadgeStok(stok: Int, modifier: Modifier = Modifier) {
             warnaTeks = MaterialTheme.colorScheme.onTertiary,
             modifier = modifier
         )
+    }
+}
+
+// ===================== ANGKA BERANIMASI =====================
+// Angka seperti total, jumlah, subtotal, kembalian, dan omzet berganti dengan
+// geser halus: dari bawah saat nilainya bertambah, dari atas saat berkurang
+@Composable
+fun TeksAngka(
+    teks: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    nilai: Long = 0L,
+    color: Color = Color.Unspecified
+) {
+    AnimatedContent(
+        targetState = nilai to teks,
+        transitionSpec = {
+            val naik = targetState.first >= initialState.first
+            val masuk = slideInVertically(tweenKeluar(DURASI_SINGKAT)) { tinggi -> if (naik) tinggi / 2 else -tinggi / 2 } +
+                fadeIn(tweenKeluar(DURASI_SINGKAT))
+            val keluar = slideOutVertically(tweenKeluar(DURASI_SINGKAT)) { tinggi -> if (naik) -tinggi / 2 else tinggi / 2 } +
+                fadeOut(tweenKeluar(DURASI_SINGKAT))
+            (masuk togetherWith keluar).using(SizeTransform(clip = false))
+        },
+        label = "teks_angka",
+        modifier = modifier
+    ) { (_, teksTampil) ->
+        Text(text = teksTampil, style = style, color = color)
     }
 }
 
