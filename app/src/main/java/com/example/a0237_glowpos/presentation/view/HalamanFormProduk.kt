@@ -236,6 +236,8 @@ fun FormProdukBody(
                 placeholder = "0",
                 pesanError = error.hargaModal,
                 keyboardType = KeyboardType.Number,
+                // Harga tampil dengan titik ribuan, contoh 85.000
+                visualTransformation = PemisahRibuan,
                 enabled = !sedangMemuat
             )
             Spacer(Modifier.height(jarak))
@@ -248,6 +250,8 @@ fun FormProdukBody(
                 placeholder = "0",
                 pesanError = error.hargaJual,
                 keyboardType = KeyboardType.Number,
+                // Harga tampil dengan titik ribuan, contoh 85.000
+                visualTransformation = PemisahRibuan,
                 enabled = !sedangMemuat
             )
             Spacer(Modifier.height(jarak))
