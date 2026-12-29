@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +56,9 @@ fun ProfilScreen(
 ) {
     val statusUiLogout = viewModel.statusUiLogout
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar dijalankan di cakupan halaman, supaya tidak ikut berhenti saat
+    // status direset (kunci LaunchedEffect berubah)
+    val cakupan = rememberCoroutineScope()
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
 
@@ -69,7 +74,9 @@ fun ProfilScreen(
             is StatusUiLogout.Error -> {
                 tampilDialogLogout = false
                 viewModel.resetStatusLogout()
-                snackbarHostState.tampilkanPesan(statusUiLogout.pesan, labelCobaLagi, onCobaLagi = viewModel::logout)
+                cakupan.launch {
+                    snackbarHostState.tampilkanPesan(statusUiLogout.pesan, labelCobaLagi, onCobaLagi = viewModel::logout)
+                }
             }
             else -> Unit
         }
@@ -108,7 +115,8 @@ fun ProfilScreen(
             pesan = stringResource(R.string.tanya_logout),
             onYa = viewModel::logout,
             onBatal = { tampilDialogLogout = false },
-            sedangMemuat = statusUiLogout is StatusUiLogout.Loading
+            sedangMemuat = statusUiLogout is StatusUiLogout.Loading,
+            berbahaya = false
         )
     }
 }
