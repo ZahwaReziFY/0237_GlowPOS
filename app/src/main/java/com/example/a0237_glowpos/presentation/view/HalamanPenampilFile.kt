@@ -97,7 +97,7 @@ fun TabelCsv(baris: List<List<String>>, modifier: Modifier = Modifier) {
                     )
                     .padding(
                         horizontal = dimensionResource(R.dimen.padding_medium),
-                        vertical = 12.dp
+                        vertical = dimensionResource(R.dimen.jarak_antar_item)
                     )
             ) {
                 for (i in 0 until jumlahKolom) {

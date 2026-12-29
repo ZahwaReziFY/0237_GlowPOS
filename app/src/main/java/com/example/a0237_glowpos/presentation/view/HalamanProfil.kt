@@ -1,15 +1,14 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,20 +18,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -152,11 +147,11 @@ fun IsiProfil(
 
         // Nama owner, nama toko, dan email, hanya dibaca (AUTH-13)
         KartuPutih {
-            BarisProfil(label = stringResource(R.string.label_nama_owner), nilai = pengguna.namaOwner)
+            BarisLabelNilai(label = stringResource(R.string.label_nama_owner), nilai = pengguna.namaOwner)
             GarisPemisah()
-            BarisProfil(label = stringResource(R.string.label_nama_toko), nilai = pengguna.namaToko)
+            BarisLabelNilai(label = stringResource(R.string.label_nama_toko), nilai = pengguna.namaToko)
             GarisPemisah()
-            BarisProfil(label = stringResource(R.string.label_email_hanya_dibaca), nilai = pengguna.email)
+            BarisLabelNilai(label = stringResource(R.string.label_email_hanya_dibaca), nilai = pengguna.email)
         }
 
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
@@ -164,36 +159,4 @@ fun IsiProfil(
         // Tombol "Logout" (AUTH-13)
         TombolUtama(teks = stringResource(R.string.logout), onClick = onLogoutClick)
     }
-}
-
-// Satu baris: label di kiri, isi di kanan (prototype Figma)
-@Composable
-private fun BarisProfil(label: String, nilai: String) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.padding_small))
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.size(dimensionResource(R.dimen.padding_medium)))
-        Text(
-            text = nilai,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun GarisPemisah() {
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.outline,
-        modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_small))
-    )
 }

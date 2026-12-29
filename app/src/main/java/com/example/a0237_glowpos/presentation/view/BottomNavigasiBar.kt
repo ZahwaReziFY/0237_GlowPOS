@@ -91,7 +91,7 @@ fun BottomNavigasiBar(
             )
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small)),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(dimensionResource(R.dimen.padding_small))
         ) {
@@ -144,7 +144,7 @@ private fun ItemTab(
             tint = warnaIsi,
             modifier = Modifier.size(22.dp)
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
         Text(
             text = stringResource(menu.titleRes),
             style = MaterialTheme.typography.labelMedium,

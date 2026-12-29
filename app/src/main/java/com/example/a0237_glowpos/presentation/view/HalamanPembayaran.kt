@@ -163,7 +163,7 @@ fun PembayaranBody(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item))) {
                 PilihanMetode(
                     teks = stringResource(R.string.tunai),
                     terpilih = detail.metodePembayaran == METODE_TUNAI,

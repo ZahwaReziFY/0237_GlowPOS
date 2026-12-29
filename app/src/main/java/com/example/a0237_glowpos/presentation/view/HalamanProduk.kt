@@ -101,8 +101,8 @@ fun ProdukScreen(
             FloatingActionButton(
                 onClick = navigateToItemEntry,
                 shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.tambah))
             }
@@ -123,7 +123,7 @@ fun ProdukScreen(
                 placeholder = stringResource(R.string.cari_produk),
                 modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_large))
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(dimensionResource(R.dimen.jarak_antar_item)))
 
             // PRD-08: filter kategori
             FilterKategori(
@@ -257,7 +257,8 @@ fun DaftarProduk(
         contentPadding = PaddingValues(
             start = dimensionResource(R.dimen.padding_large),
             end = dimensionResource(R.dimen.padding_large),
-            bottom = 96.dp // ruang untuk tombol "+"
+            // Ruang di bawah daftar supaya item terakhir tidak tertutup tombol "+"
+            bottom = dimensionResource(R.dimen.ruang_tombol_tambah)
         ),
         modifier = modifier.fillMaxSize()
     ) {

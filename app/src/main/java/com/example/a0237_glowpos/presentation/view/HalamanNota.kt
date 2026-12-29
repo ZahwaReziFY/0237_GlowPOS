@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import com.example.a0237_glowpos.domain.model.STATUS_BATAL
+import com.example.a0237_glowpos.domain.model.STATUS_LUNAS
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -41,10 +43,6 @@ import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNota
 import com.example.a0237_glowpos.presentation.viewmodel.NotaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiNota
-
-// Status nota yang tersimpan di server
-const val STATUS_LUNAS = "LUNAS"
-const val STATUS_BATAL = "BATAL"
 
 // Halaman 12: Riwayat Nota (SRS Tabel 3, NOTA-02, NOTA-06)
 @Composable
@@ -101,7 +99,7 @@ fun NotaScreen(
                 placeholder = stringResource(R.string.cari_nota),
                 modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_large))
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(dimensionResource(R.dimen.jarak_antar_item)))
 
             // NOTA-06: filter status Semua, LUNAS, BATAL
             LazyRow(

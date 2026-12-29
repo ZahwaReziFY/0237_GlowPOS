@@ -120,7 +120,7 @@ fun HeaderBeranda(
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
             // DSB-01: omzet dan jumlah transaksi LUNAS hari ini, tinggi kedua kartu sama
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item)),
                 modifier = Modifier.height(IntrinsicSize.Min)
             ) {
                 KartuRingkasan(
@@ -335,8 +335,6 @@ fun ItemStokMenipis(
     produk: ProdukStokMenipis,
     modifier: Modifier = Modifier
 ) {
-    val stokHabis = produk.stok == 0
-
     Card(
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -360,7 +358,7 @@ fun ItemStokMenipis(
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(dimensionResource(R.dimen.jarak_antar_item)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = produk.namaProduk,
@@ -373,23 +371,10 @@ fun ItemStokMenipis(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(dimensionResource(R.dimen.jarak_antar_item)))
 
             // Stok 0 -> "Stok habis", stok 1–5 -> "Stok menipis" (DSB-02)
-            Box(
-                modifier = Modifier
-                    .background(
-                        color = if (stokHabis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
-                        shape = CircleShape
-                    )
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = stringResource(if (stokHabis) R.string.label_stok_habis else R.string.label_stok_menipis),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (stokHabis) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onTertiary
-                )
-            }
+            BadgeStok(stok = produk.stok)
         }
     }
 }

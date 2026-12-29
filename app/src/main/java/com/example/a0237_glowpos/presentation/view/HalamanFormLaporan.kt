@@ -44,19 +44,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.presentation.viewmodel.FormLaporanViewModel
-import com.example.a0237_glowpos.presentation.viewmodel.JENIS_BULANAN
-import com.example.a0237_glowpos.presentation.viewmodel.JENIS_HARIAN
+import com.example.a0237_glowpos.domain.model.JENIS_BULANAN
+import com.example.a0237_glowpos.domain.model.JENIS_HARIAN
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiAmbilLaporan
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiSimpanLaporan
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import java.time.ZoneOffset
 
 // Halaman 15: Form Laporan. Buat (jenis dan periode) atau edit (judul)
@@ -144,7 +142,7 @@ fun FormLaporanScreen(
 @Composable
 private fun FormBuatLaporan(viewModel: FormLaporanViewModel, enabled: Boolean) {
     var tampilKalender by remember { mutableStateOf(false) }
-    val hariIni = remember { LocalDate.now(ZoneId.of("Asia/Jakarta")) }
+    val hariIni = remember { LocalDate.now(ZONA_WIB) }
     // Pilihan bulan: bulan ini dan 35 bulan sebelumnya (tidak ada bulan di masa depan)
     val pilihanBulan = remember { (0L until 36L).map { YearMonth.from(hariIni).minusMonths(it) } }
 
@@ -154,7 +152,7 @@ private fun FormBuatLaporan(viewModel: FormLaporanViewModel, enabled: Boolean) {
         color = MaterialTheme.colorScheme.onSurface
     )
     Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item))) {
         PilihanMetode(
             teks = stringResource(R.string.harian),
             terpilih = viewModel.jenis == JENIS_HARIAN,
@@ -296,7 +294,7 @@ private fun KolomPilih(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = 16.dp)
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = dimensionResource(R.dimen.padding_medium))
         ) {
             Text(
                 text = teks ?: placeholder,

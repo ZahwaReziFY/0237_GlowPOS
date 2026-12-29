@@ -41,8 +41,8 @@ import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.domain.model.RingkasanLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiNavigasi
-import com.example.a0237_glowpos.presentation.viewmodel.JENIS_BULANAN
-import com.example.a0237_glowpos.presentation.viewmodel.JENIS_HARIAN
+import com.example.a0237_glowpos.domain.model.JENIS_BULANAN
+import com.example.a0237_glowpos.domain.model.JENIS_HARIAN
 import com.example.a0237_glowpos.presentation.viewmodel.LaporanViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiLaporan
@@ -116,7 +116,7 @@ fun LaporanScreen(
                 placeholder = stringResource(R.string.cari_laporan),
                 modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_large))
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(dimensionResource(R.dimen.jarak_antar_item)))
 
             // LAP-08: filter jenis Semua, Harian, Bulanan
             LazyRow(

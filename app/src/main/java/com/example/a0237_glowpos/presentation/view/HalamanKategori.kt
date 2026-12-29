@@ -184,7 +184,8 @@ fun DaftarKategori(
         contentPadding = PaddingValues(
             start = dimensionResource(R.dimen.padding_large),
             end = dimensionResource(R.dimen.padding_large),
-            bottom = 96.dp // ruang untuk tombol "+"
+            // Ruang di bawah daftar supaya item terakhir tidak tertutup tombol "+"
+            bottom = dimensionResource(R.dimen.ruang_tombol_tambah)
         ),
         modifier = modifier.fillMaxSize()
     ) {

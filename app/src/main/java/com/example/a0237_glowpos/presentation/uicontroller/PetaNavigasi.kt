@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.uicontroller
 
+import androidx.lifecycle.Lifecycle
 import com.example.a0237_glowpos.presentation.view.tweenKeluar
 import com.example.a0237_glowpos.presentation.view.daftarMenuUtama
 import com.example.a0237_glowpos.presentation.view.DURASI_SINGKAT
@@ -89,9 +90,11 @@ fun GlowPOSApp(
     HostNavigasi(navController = navController, modifier = modifier)
 }
 
-// Kembali satu layar, tapi tidak pernah mengosongkan tumpukan layar
+// Kembali satu layar, tapi tidak pernah mengosongkan tumpukan layar.
+// Ketukan kedua saat halaman masih berpindah diabaikan, supaya tidak mundur dua kali
 private fun NavHostController.kembaliAman() {
-    if (previousBackStackEntry != null) popBackStack()
+    val halamanAktif = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+    if (halamanAktif && previousBackStackEntry != null) popBackStack()
 }
 
 // Kembali satu layar sambil membawa pesan snackbar untuk halaman sebelumnya

@@ -132,7 +132,7 @@ fun KasirScreen(
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item)),
             contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_medium)),
             modifier = Modifier
                 .fillMaxSize()
@@ -179,7 +179,7 @@ fun KasirScreen(
                         // Baris katalog muncul bergantian, jeda 50 ms per baris
                         itemsIndexed(status.produk.chunked(2)) { indeks, baris ->
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item)),
                                 modifier = Modifier
                                     .munculBertahap(indeks, "katalog_${baris.first().id}", penanda)
                                     .padding(horizontal = dimensionResource(R.dimen.padding_large))
@@ -384,7 +384,7 @@ fun KartuKatalog(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
             if (stokHabis) {
                 BadgeStok(stok = 0)
             } else {
@@ -427,7 +427,7 @@ fun KartuItemKeranjang(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier
-                        .padding(top = 4.dp)
+                        .padding(top = dimensionResource(R.dimen.padding_extra_small))
                         .efekTekan(sumberHapus)
                         .clickable(
                             interactionSource = sumberHapus,
@@ -458,7 +458,7 @@ fun KartuItemKeranjang(
                         onClick = onTambahClick
                     )
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 TeksAngka(
                     teks = formatRupiah(item.subtotal.toLong()),
                     nilai = item.subtotal.toLong(),

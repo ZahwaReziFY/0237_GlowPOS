@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.example.a0237_glowpos.domain.model.STATUS_BATAL
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.a0237_glowpos.presentation.viewmodel.METODE_TUNAI
@@ -17,12 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -31,11 +30,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -194,23 +191,23 @@ fun DetailNotaBody(
 
         // NOTA-03: data pembayaran
         KartuPutih {
-            BarisNota(stringResource(R.string.label_nomor), nota.nomorNota)
-            GarisNota()
-            BarisNota(stringResource(R.string.waktu_pembayaran), formatTanggalWaktu(nota.tanggalTransaksi))
-            GarisNota()
-            BarisNota(stringResource(R.string.label_metode), labelMetode(nota.metodePembayaran))
-            GarisNota()
-            BarisNota(stringResource(R.string.uang_diterima), formatRupiah(nota.uangDiterima.toLong()))
-            GarisNota()
-            BarisNota(stringResource(R.string.kembalian), formatRupiah(nota.kembalian.toLong()))
+            BarisLabelNilai(stringResource(R.string.label_nomor), nota.nomorNota)
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.waktu_pembayaran), formatTanggalWaktu(nota.tanggalTransaksi))
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.label_metode), labelMetode(nota.metodePembayaran))
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.uang_diterima), formatRupiah(nota.uangDiterima.toLong()))
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.kembalian), formatRupiah(nota.kembalian.toLong()))
             // Untuk nota BATAL juga ditampilkan alasan dan waktu pembatalan
             if (batal) {
-                GarisNota()
-                BarisNota(stringResource(R.string.alasan_pembatalan), nota.alasanBatal ?: "-")
-                GarisNota()
-                BarisNota(stringResource(R.string.waktu_pembatalan), formatTanggalWaktu(nota.tanggalBatal))
+                GarisPemisah()
+                BarisLabelNilai(stringResource(R.string.alasan_pembatalan), nota.alasanBatal ?: "-")
+                GarisPemisah()
+                BarisLabelNilai(stringResource(R.string.waktu_pembatalan), formatTanggalWaktu(nota.tanggalBatal))
             }
-            GarisNota()
+            GarisPemisah()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -261,7 +258,7 @@ fun DetailNotaBody(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                GarisNota()
+                GarisPemisah()
             }
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
             BarisNilai(label = stringResource(R.string.total), nilai = formatRupiah(nota.totalHarga.toLong()))
@@ -278,34 +275,6 @@ fun DetailNotaBody(
         )
         Spacer(Modifier.height(jarak))
     }
-}
-
-@Composable
-private fun BarisNota(label: String, nilai: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.padding_small))
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.width(dimensionResource(R.dimen.padding_medium)))
-        Text(
-            text = nilai,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun GarisNota() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 }
 
 // NOTA-04: dialog "Batalkan nota ini?" dengan kolom alasan 5–255 karakter
@@ -387,7 +356,7 @@ fun KartuPembayaranBerhasil(nota: Nota, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (nota.metodePembayaran == METODE_TUNAI) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 Text(
                     text = stringResource(R.string.kembalian),
                     style = MaterialTheme.typography.bodyMedium,

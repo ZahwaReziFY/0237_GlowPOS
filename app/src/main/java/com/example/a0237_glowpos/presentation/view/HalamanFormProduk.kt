@@ -352,7 +352,7 @@ fun PilihanKategori(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = 16.dp)
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = dimensionResource(R.dimen.padding_medium))
             ) {
                 Text(
                     text = namaTerpilih ?: stringResource(R.string.pilih_kategori),

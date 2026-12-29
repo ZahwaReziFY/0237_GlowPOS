@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
@@ -7,17 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -25,17 +21,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.domain.model.Laporan
@@ -190,7 +181,7 @@ fun DetailLaporanBody(
         Spacer(Modifier.height(jarak))
 
         // LAP-03: total omzet dan total laba
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item))) {
             KartuRingkasan(
                 label = stringResource(R.string.total_omzet),
                 nilai = formatRupiah(laporan.totalOmzet),
@@ -212,15 +203,15 @@ fun DetailLaporanBody(
 
         // LAP-03, LAP-04: jenis, periode, jumlah transaksi, item terjual, waktu perhitungan
         KartuPutih {
-            BarisLaporan(stringResource(R.string.label_jenis), labelJenis(laporan.jenis))
-            GarisLaporan()
-            BarisLaporan(stringResource(R.string.label_periode), formatPeriode(laporan.jenis, laporan.tanggalMulai))
-            GarisLaporan()
-            BarisLaporan(stringResource(R.string.label_jumlah_transaksi), laporan.jumlahTransaksi.toString())
-            GarisLaporan()
-            BarisLaporan(stringResource(R.string.item_terjual), laporan.jumlahItemTerjual.toString())
-            GarisLaporan()
-            BarisLaporan(stringResource(R.string.dihitung_pada), formatTanggalWaktu(laporan.dihitungPada))
+            BarisLabelNilai(stringResource(R.string.label_jenis), labelJenis(laporan.jenis))
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.label_periode), formatPeriode(laporan.jenis, laporan.tanggalMulai))
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.label_jumlah_transaksi), laporan.jumlahTransaksi.toString())
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.item_terjual), laporan.jumlahItemTerjual.toString())
+            GarisPemisah()
+            BarisLabelNilai(stringResource(R.string.dihitung_pada), formatTanggalWaktu(laporan.dihitungPada))
         }
         Spacer(Modifier.height(jarak))
 
@@ -240,7 +231,7 @@ fun DetailLaporanBody(
                 )
             } else {
                 laporan.produkTerlaris.forEachIndexed { indeks, produk ->
-                    BarisLaporan(
+                    BarisLabelNilai(
                         stringResource(R.string.urutan_terlaris, indeks + 1, produk.namaProduk, produk.merek),
                         produk.jumlah.toString()
                     )
@@ -250,7 +241,7 @@ fun DetailLaporanBody(
         Spacer(Modifier.height(jarak))
 
         // FILE-01 "Export CSV" dan LAP-06 "Hitung Ulang" (prototype Figma)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item))) {
             TombolKapsul(
                 teks = stringResource(R.string.export_csv),
                 onClick = onExportClick,
@@ -268,10 +259,10 @@ fun DetailLaporanBody(
                 modifier = Modifier.weight(1f)
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(dimensionResource(R.dimen.jarak_antar_item)))
 
         // LAP-05 "Edit" dan LAP-07 "Hapus"
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_antar_item))) {
             TombolUtama(
                 teks = stringResource(R.string.edit),
                 onClick = onEditClick,
@@ -289,32 +280,4 @@ fun DetailLaporanBody(
         }
         Spacer(Modifier.height(jarak))
     }
-}
-
-@Composable
-private fun BarisLaporan(label: String, nilai: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.padding_small))
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(Modifier.width(dimensionResource(R.dimen.padding_small)))
-        Text(
-            text = nilai,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun GarisLaporan() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 }

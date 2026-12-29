@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.MaterialTheme
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
@@ -24,20 +26,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0237_glowpos.R
-import com.example.a0237_glowpos.presentation.theme.Blush
-import com.example.a0237_glowpos.presentation.theme.Charcoal
-import com.example.a0237_glowpos.presentation.theme.White
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.SplashViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiSplash
@@ -78,7 +74,7 @@ fun SplashScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Charcoal),
+            .background(MaterialTheme.colorScheme.primary),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -102,9 +98,8 @@ fun SplashScreen(
 
             Text(
                 text = stringResource(R.string.app_name),
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold,
-                color = White
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
@@ -134,7 +129,7 @@ private fun TitikLoading() {
                 modifier = Modifier
                     .size(8.dp)
                     .alpha(transparansi)
-                    .background(Blush, CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
             )
         }
     }
