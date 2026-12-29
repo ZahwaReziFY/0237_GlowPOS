@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Android 12 ke atas selalu menampilkan splash bawaan sistem (latar putih
+         dan ikon aplikasi) sebelum halaman Splash GlowPOS. Latarnya dibuat Charcoal
+         dan ikonnya dikosongkan, supaya terlihat menyatu dengan halaman Splash
+         dan tidak terasa seperti dua splash -->
+    <style name="Theme._0237_GlowPOS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/charcoal</item>
+        <item name="android:windowSplashScreenBackground">@color/charcoal</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_tanpa_ikon</item>
+    </style>
+</resources>
