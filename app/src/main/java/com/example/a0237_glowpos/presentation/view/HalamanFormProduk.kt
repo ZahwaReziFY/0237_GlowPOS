@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -152,6 +153,8 @@ fun FormProdukBody(
     val sedangMemuat = statusUiSimpan is StatusUiSimpanProduk.Loading
     val jarak = dimensionResource(R.dimen.padding_medium)
 
+    val sumberFoto = remember { MutableInteractionSource() }
+
     // Hanya angka, supaya harga dan stok tidak bisa minus atau berisi huruf
     fun angka(teks: String) = teks.filter { it.isDigit() }.take(9)
 
@@ -272,7 +275,10 @@ fun FormProdukBody(
                 onClick = onPilihFotoClick,
                 enabled = !sedangMemuat,
                 shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
-                modifier = Modifier.fillMaxWidth()
+                interactionSource = sumberFoto,
+                modifier = Modifier
+                    .efekTekan(sumberFoto)
+                    .fillMaxWidth()
             ) {
                 Text(
                     text = stringResource(R.string.pilih_foto),
@@ -325,13 +331,19 @@ fun PilihanKategori(
     var terbuka by remember { mutableStateOf(false) }
     val namaTerpilih = daftarKategori.firstOrNull { it.id == kategoriId }?.namaKategori
 
+    val sumber = remember { MutableInteractionSource() }
+
+    // Menu dropdown muncul dari kolom yang diketuk (DropdownMenu Material 3)
     Box(modifier = modifier.fillMaxWidth()) {
         Surface(
+            onClick = { terbuka = true },
+            enabled = enabled,
+            interactionSource = sumber,
             shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier
+                .efekTekan(sumber)
                 .fillMaxWidth()
-                .clickable(enabled = enabled) { terbuka = true }
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
