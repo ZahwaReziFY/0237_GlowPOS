@@ -122,7 +122,8 @@ fun PembayaranScreen(
             pesan = stringResource(R.string.tanya_simpan_transaksi),
             onYa = viewModel::checkout,
             onBatal = { tampilDialog = false },
-            sedangMemuat = statusUiCheckout is StatusUiCheckout.Loading
+            sedangMemuat = statusUiCheckout is StatusUiCheckout.Loading,
+            berbahaya = false
         )
     }
 }
@@ -190,6 +191,7 @@ fun PembayaranBody(
                 placeholder = "0",
                 pesanError = uiStatePembayaran.errorUangDiterima,
                 keyboardType = KeyboardType.Number,
+                visualTransformation = PemisahRibuan,
                 imeAction = ImeAction.Done,
                 enabled = detail.metodePembayaran == METODE_TUNAI && !sedangMemuat
             )
