@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +57,9 @@ fun DetailProdukScreen(
     viewModel: DetailProdukViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar dijalankan di cakupan halaman, supaya tidak ikut berhenti saat
+    // status direset (kunci LaunchedEffect berubah)
+    val cakupan = rememberCoroutineScope()
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiHapus = viewModel.statusUiHapusProduk
@@ -80,7 +85,9 @@ fun DetailProdukScreen(
                 tampilDialogHapus = false
                 viewModel.resetStatusHapus()
                 // "Coba Lagi" membuka dialog konfirmasi hapus lagi
-                snackbarHostState.tampilkanPesan(statusUiHapus.pesan, labelCobaLagi) { tampilDialogHapus = true }
+                cakupan.launch {
+                    snackbarHostState.tampilkanPesan(statusUiHapus.pesan, labelCobaLagi) { tampilDialogHapus = true }
+                }
             }
             else -> Unit
         }
