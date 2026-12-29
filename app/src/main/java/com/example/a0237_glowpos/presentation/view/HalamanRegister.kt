@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +38,8 @@ fun RegisterScreen(
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val statusUiRegister = viewModel.statusUiRegister
 
     // Registrasi berhasil -> kembali ke Login dengan pesan "Registrasi berhasil, silakan login"
@@ -42,6 +47,11 @@ fun RegisterScreen(
         if (statusUiRegister is StatusUiRegister.Success) {
             viewModel.resetStatus()
             navigateToLogin()
+        }
+        // Error umum ditampilkan dengan snackbar (SRS 4.1), dengan tombol "Coba Lagi"
+        // jika server tidak bisa dihubungi (UMUM-04)
+        if (statusUiRegister is StatusUiRegister.Error) {
+            snackbarHostState.tampilkanPesan(statusUiRegister.pesan, labelCobaLagi, onCobaLagi = viewModel::register)
         }
     }
 
@@ -53,6 +63,7 @@ fun RegisterScreen(
                 modifier = Modifier.statusBarsPadding()
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
@@ -144,15 +155,6 @@ fun FormRegister(
                 onDone = onDaftarClick
             )
 
-            // Error umum dari server, contoh "Tidak dapat terhubung ke server"
-            if (statusUiRegister is StatusUiRegister.Error) {
-                Text(
-                    text = statusUiRegister.pesan,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
-                )
-            }
         }
 
         Spacer(Modifier.height(jarak))
