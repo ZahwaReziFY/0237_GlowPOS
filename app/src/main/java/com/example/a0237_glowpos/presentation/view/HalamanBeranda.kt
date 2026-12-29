@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,6 +92,7 @@ fun BerandaTopBar(
     navigateToProfil: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -107,7 +111,9 @@ fun BerandaTopBar(
         )
         IconButton(
             onClick = navigateToProfil,
+            interactionSource = sumber,
             modifier = Modifier
+                .efekTekan(sumber)
                 .size(40.dp)
                 .background(MaterialTheme.colorScheme.secondary, CircleShape)
         ) {
@@ -128,6 +134,7 @@ fun BerandaBody(
     modifier: Modifier = Modifier
 ) {
     val jarak = dimensionResource(R.dimen.padding_medium)
+    val penanda = rememberPenandaMuncul()
 
     LazyColumn(
         contentPadding = contentPadding,
@@ -184,8 +191,12 @@ fun BerandaBody(
                 }
             }
         } else {
-            items(items = dashboard.stokMenipis, key = { it.id }) { produk ->
-                ItemStokMenipis(produk = produk)
+            // Muncul bergantian, jeda 50 ms per item
+            itemsIndexed(items = dashboard.stokMenipis, key = { _, produk -> produk.id }) { indeks, produk ->
+                ItemStokMenipis(
+                    produk = produk,
+                    modifier = Modifier.munculBertahap(indeks, produk.id, penanda)
+                )
             }
         }
 
