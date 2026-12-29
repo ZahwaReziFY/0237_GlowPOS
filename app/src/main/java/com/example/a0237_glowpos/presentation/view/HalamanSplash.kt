@@ -1,5 +1,10 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Animatable
+import android.os.SystemClock
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.RepeatMode
@@ -37,6 +42,10 @@ import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.SplashViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.StatusUiSplash
 
+// Splash tampil minimal 0,5 detik supaya logo sempat terlihat,
+// walaupun pemeriksaan token selesai lebih cepat
+private const val DURASI_SPLASH_MINIMAL = 500L
+
 // Halaman 1: Splash, memeriksa token lalu membuka Beranda atau Login (SRS Tabel 3, AUTH-11)
 @Composable
 fun SplashScreen(
@@ -46,8 +55,18 @@ fun SplashScreen(
     viewModel: SplashViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val statusUiSplash = viewModel.statusUiSplash
+    val waktuMulai = remember { SystemClock.uptimeMillis() }
+
+    // Logo dan nama aplikasi muncul dengan skala 0.9 -> 1 dan memudar masuk, 300 ms ease-out
+    val munculLogo = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        munculLogo.animateTo(1f, tweenKeluar(DURASI_PANJANG))
+    }
 
     LaunchedEffect(statusUiSplash) {
+        if (statusUiSplash == StatusUiSplash.Loading) return@LaunchedEffect
+        val sisaWaktu = DURASI_SPLASH_MINIMAL - (SystemClock.uptimeMillis() - waktuMulai)
+        if (sisaWaktu > 0) delay(sisaWaktu)
         when (statusUiSplash) {
             StatusUiSplash.Beranda -> navigateToBeranda()
             StatusUiSplash.Login -> navigateToLogin()
@@ -63,21 +82,31 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Logo monogram G GlowPOS
-        Image(
-            painter = painterResource(R.drawable.logo_glowpos),
-            contentDescription = null,
-            modifier = Modifier.size(120.dp)
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                val skala = 0.9f + 0.1f * munculLogo.value
+                scaleX = skala
+                scaleY = skala
+                alpha = munculLogo.value
+            }
+        ) {
+            // Logo monogram G GlowPOS
+            Image(
+                painter = painterResource(R.drawable.logo_glowpos),
+                contentDescription = null,
+                modifier = Modifier.size(120.dp)
+            )
 
-        Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
 
-        Text(
-            text = stringResource(R.string.app_name),
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            color = White
-        )
+            Text(
+                text = stringResource(R.string.app_name),
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                color = White
+            )
+        }
 
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
 
