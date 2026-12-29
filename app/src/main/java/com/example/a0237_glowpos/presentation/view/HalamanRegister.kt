@@ -86,6 +86,10 @@ fun FormRegister(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = dimensionResource(R.dimen.padding_large))
     ) {
+        // Logo monogram G GlowPOS
+        LogoGlowPOS()
+        Spacer(Modifier.height(jarak))
+
         // Semua kolom wajib diisi (AUTH-01), error tampil di bawah kolomnya (UMUM-05)
         KartuPutih {
             KolomIsian(
