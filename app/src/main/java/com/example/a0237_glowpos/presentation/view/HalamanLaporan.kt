@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,6 +60,7 @@ fun LaporanScreen(
     viewModel: LaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val penanda = rememberPenandaMuncul()
 
     // Daftar dimuat ulang setiap kali halaman dibuka
     LaunchedEffect(Unit) {
@@ -181,8 +184,13 @@ fun LaporanScreen(
                             ),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(items = status.laporan, key = { it.id }) { laporan ->
-                                KartuLaporan(laporan = laporan, onClick = { navigateToItemDetail(laporan.id) })
+                            // Muncul bergantian, jeda 50 ms per item
+                            itemsIndexed(items = status.laporan, key = { _, laporan -> laporan.id }) { indeks, laporan ->
+                                KartuLaporan(
+                                    laporan = laporan,
+                                    onClick = { navigateToItemDetail(laporan.id) },
+                                    modifier = Modifier.munculBertahap(indeks, laporan.id, penanda)
+                                )
                             }
                         }
                     }
@@ -199,13 +207,16 @@ fun KartuLaporan(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Card(
+        onClick = onClick,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
+            .efekTekan(sumber)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
