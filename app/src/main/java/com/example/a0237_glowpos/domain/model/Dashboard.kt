@@ -12,5 +12,7 @@ data class ProdukStokMenipis(
     val id: Int,
     val namaProduk: String,
     val merek: String,
-    val stok: Int
+    val stok: Int,
+    // Alamat lengkap foto di server, null jika produk tidak punya foto
+    val fotoUrl: String?
 )

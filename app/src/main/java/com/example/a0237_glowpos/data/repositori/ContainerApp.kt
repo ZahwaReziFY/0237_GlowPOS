@@ -201,7 +201,7 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     }
 
     override val repositoryDashboard: RepositoryDashboard by lazy {
-        JaringanRepositoryDashboard(serviceApi)
+        JaringanRepositoryDashboard(serviceApi, baseUrl)
     }
 
     override val repositoryKategori: RepositoryKategori by lazy {

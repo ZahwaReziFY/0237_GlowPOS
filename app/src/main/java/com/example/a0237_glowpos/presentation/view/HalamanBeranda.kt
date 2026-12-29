@@ -345,19 +345,12 @@ fun ItemStokMenipis(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
         ) {
-            // Huruf depan nama produk dalam lingkaran Blush
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-            ) {
-                Text(
-                    text = produk.namaProduk.take(1).uppercase(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
+            // Foto produk, atau gambar default jika produk tidak punya foto (sama seperti daftar Produk)
+            GambarProduk(
+                model = produk.fotoUrl,
+                bentuk = RoundedCornerShape(dimensionResource(R.dimen.sudut_sedang)),
+                modifier = Modifier.size(dimensionResource(R.dimen.ukuran_foto_produk))
+            )
             Spacer(Modifier.width(dimensionResource(R.dimen.jarak_antar_item)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
