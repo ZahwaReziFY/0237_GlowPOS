@@ -146,7 +146,16 @@ fun HostNavigasi(
                     slideInHorizontally(tweenKeluar(DURASI_PANJANG)) { lebar -> lebar / 10 }
             }
         },
-        exitTransition = { fadeOut(tweenKeluar(DURASI_SINGKAT)) },
+        // Antarmenu bottom navigation: halaman lama tetap terlihat sampai halaman baru
+        // selesai memudar masuk, supaya bottom bar tidak ikut berkedip
+        exitTransition = {
+            if (antarMenuUtama(initialState.destination.route, targetState.destination.route)) {
+                // Baru hilang setelah halaman baru selesai muncul (250 ms)
+                fadeOut(tweenKeluar(durasi = 1, jeda = DURASI_NORMAL))
+            } else {
+                fadeOut(tweenKeluar(DURASI_SINGKAT))
+            }
+        },
         popEnterTransition = { fadeIn(tweenKeluar(DURASI_PANJANG)) },
         popExitTransition = {
             fadeOut(tweenKeluar(DURASI_SINGKAT)) +
