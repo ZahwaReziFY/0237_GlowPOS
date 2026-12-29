@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -241,11 +244,21 @@ fun PilihanMetode(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
+    // Warna pilihan berpindah dengan halus, 200 ms ease-out
+    val warnaLatar by animateColorAsState(
+        targetValue = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        animationSpec = tweenKeluar(DURASI_SINGKAT),
+        label = "latar_metode"
+    )
     Surface(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kecil)),
-        color = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        color = warnaLatar,
         border = if (terpilih) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = modifier.clickable(enabled = enabled, onClick = onClick)
+        modifier = modifier.efekTekan(sumber)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 14.dp)) {
             Text(
