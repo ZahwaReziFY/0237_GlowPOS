@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +58,9 @@ fun DetailLaporanScreen(
     viewModel: DetailLaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar dijalankan di cakupan halaman, supaya tidak ikut berhenti saat
+    // status direset (kunci LaunchedEffect berubah)
+    val cakupan = rememberCoroutineScope()
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     // Aksi terakhir (export atau hitung ulang), diulang oleh tombol "Coba Lagi"
     var aksiTerakhir by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -78,12 +83,16 @@ fun DetailLaporanScreen(
         when (statusUiAksi) {
             is StatusUiAksiLaporan.DihitungUlang -> {
                 viewModel.resetStatusAksi()
-                snackbarHostState.showSnackbar(pesanDihitungUlang)
+                cakupan.launch {
+                    snackbarHostState.showSnackbar(pesanDihitungUlang)
+                }
             }
             // FILE-02: "File berhasil disimpan"
             is StatusUiAksiLaporan.Diekspor -> {
                 viewModel.resetStatusAksi()
-                snackbarHostState.showSnackbar(pesanFileDisimpan)
+                cakupan.launch {
+                    snackbarHostState.showSnackbar(pesanFileDisimpan)
+                }
             }
             is StatusUiAksiLaporan.Dihapus -> {
                 tampilDialogHapus = false
@@ -93,11 +102,13 @@ fun DetailLaporanScreen(
                 val dariHapus = tampilDialogHapus
                 tampilDialogHapus = false
                 viewModel.resetStatusAksi()
-                snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
-                    if (dariHapus) {
-                        tampilDialogHapus = true
-                    } else {
-                        aksiTerakhir?.invoke()
+                cakupan.launch {
+                    snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
+                        if (dariHapus) {
+                            tampilDialogHapus = true
+                        } else {
+                            aksiTerakhir?.invoke()
+                        }
                     }
                 }
             }
