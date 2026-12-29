@@ -32,7 +32,9 @@ private val GlowColorScheme = lightColorScheme(
     error = DangerRed,
     onError = White,
     errorContainer = DangerContainer,
-    onErrorContainer = DangerRed
+    onErrorContainer = DangerRed,
+    // Warna tombol aksi snackbar, misalnya "Coba Lagi"
+    inversePrimary = RoseGold
 )
 
 // Sudut membulat kartu dan tombol sesuai prototype Figma
