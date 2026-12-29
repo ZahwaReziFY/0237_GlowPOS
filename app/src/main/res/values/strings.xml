@@ -10,6 +10,7 @@
 
     <!-- Dashboard / Beranda (DSB-01, DSB-02, prototype Figma) -->
     <string name="halo_owner">Halo, Owner</string>
+    <string name="ringkasan_toko_hari_ini">Ringkasan toko hari ini</string>
     <string name="omzet_hari_ini">Total omzet hari ini</string>
     <string name="transaksi_hari_ini">Jumlah transaksi hari ini</string>
     <string name="judul_stok_menipis">Stok menipis</string>
