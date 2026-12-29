@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import com.example.a0237_glowpos.domain.model.NAMA_FILE_BULANAN
+import com.example.a0237_glowpos.domain.model.NAMA_FILE_HARIAN
+import com.example.a0237_glowpos.domain.model.JENIS_HARIAN
 import com.example.a0237_glowpos.domain.model.Laporan
 import com.example.a0237_glowpos.presentation.view.formatPeriode
 import com.example.a0237_glowpos.presentation.view.formatRupiah
@@ -12,7 +15,7 @@ import java.time.format.DateTimeFormatter
 private val pemformatNamaFile = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss")
 
 fun namaFileExport(jenis: String, waktuExport: ZonedDateTime): String {
-    val jenisFile = if (jenis == JENIS_HARIAN) "Harian" else "Bulanan"
+    val jenisFile = if (jenis == JENIS_HARIAN) NAMA_FILE_HARIAN else NAMA_FILE_BULANAN
     return "Laporan_${jenisFile}_${waktuExport.format(pemformatNamaFile)}.csv"
 }
 

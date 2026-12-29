@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -70,6 +71,9 @@ class KasirViewModel(
                 daftarKategori = repositoryKategori.getDataKategori(null)
                 if (daftarKategori.none { it.id == kategoriTerpilih }) kategoriTerpilih = null
                 StatusUiKatalog.Success(ambilKatalog())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiKatalog.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
@@ -86,6 +90,9 @@ class KasirViewModel(
             statusUiKatalog = StatusUiKatalog.Loading
             statusUiKatalog = try {
                 StatusUiKatalog.Success(ambilKatalog())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiKatalog.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
@@ -102,6 +109,9 @@ class KasirViewModel(
             statusUiKeranjang = StatusUiKeranjang.Loading
             statusUiKeranjang = try {
                 StatusUiKeranjang.Success(repositoryKeranjang.getKeranjang())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiKeranjang.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
@@ -157,6 +167,9 @@ class KasirViewModel(
             sedangMemproses = true
             try {
                 statusUiKeranjang = StatusUiKeranjang.Success(aksi())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 pesan = PESAN_GAGAL_TERHUBUNG
             } catch (e: Exception) {

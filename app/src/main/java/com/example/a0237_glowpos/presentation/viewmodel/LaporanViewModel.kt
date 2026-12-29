@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,6 +41,9 @@ class LaporanViewModel(private val repositoryLaporan: RepositoryLaporan) : ViewM
                 StatusUiLaporan.Success(
                     repositoryLaporan.getDataLaporan(kataKunci.trim().ifBlank { null }, jenisTerpilih)
                 )
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiLaporan.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {

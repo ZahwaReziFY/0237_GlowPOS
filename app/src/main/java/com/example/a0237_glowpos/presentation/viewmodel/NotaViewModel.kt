@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,6 +41,9 @@ class NotaViewModel(private val repositoryNota: RepositoryNota) : ViewModel() {
                 StatusUiNota.Success(
                     repositoryNota.getDataNota(kataKunci.trim().ifBlank { null }, statusTerpilih)
                 )
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiNota.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {

@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import com.example.a0237_glowpos.presentation.view.ZONA_WIB
+import com.example.a0237_glowpos.domain.model.JENIS_HARIAN
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,7 +15,6 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 
 // Status mengambil laporan lama untuk diedit judulnya
 sealed interface StatusUiAmbilLaporan {
@@ -46,7 +47,7 @@ class FormLaporanViewModel(
     val modeEdit: Boolean = idLaporan != null
 
     // Hari ini menurut WIB, untuk menolak periode di masa depan (LAP-01)
-    private val hariIni: LocalDate = LocalDate.now(ZoneId.of("Asia/Jakarta"))
+    private val hariIni: LocalDate = LocalDate.now(ZONA_WIB)
 
     // ---------- Buat laporan (LAP-01) ----------
     var jenis by mutableStateOf(JENIS_HARIAN)

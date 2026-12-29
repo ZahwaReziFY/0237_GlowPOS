@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import com.example.a0237_glowpos.presentation.view.ZONA_WIB
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,7 +14,6 @@ import com.example.a0237_glowpos.domain.repositori.RepositoryLaporan
 import com.example.a0237_glowpos.presentation.uicontroller.route.DestinasiDetailLaporan
 import kotlinx.coroutines.launch
 import java.io.IOException
-import java.time.ZoneId
 import java.time.ZonedDateTime
 
 // Status memuat detail laporan (LAP-03, LAP-04)
@@ -92,7 +92,7 @@ class DetailLaporanViewModel(
             statusUiAksiLaporan = StatusUiAksiLaporan.Loading
             statusUiAksiLaporan = try {
                 val pengguna = repositoryAuth.getProfil()
-                val waktuExport = ZonedDateTime.now(ZoneId.of("Asia/Jakarta"))
+                val waktuExport = ZonedDateTime.now(ZONA_WIB)
                 repositoryFileExport.simpanFileCsv(
                     idPengguna = pengguna.id,
                     namaFile = namaFileExport(laporan.jenis, waktuExport),

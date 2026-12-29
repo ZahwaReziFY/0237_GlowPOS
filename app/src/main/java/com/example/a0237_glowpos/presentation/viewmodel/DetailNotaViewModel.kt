@@ -49,7 +49,7 @@ class DetailNotaViewModel(
     var errorAlasanBatal by mutableStateOf<String?>(null)
         private set
     val alasanValid: Boolean
-        get() = alasanBatal.trim().length in 5..255
+        get() = alasanBatal.isNotBlank() && validasiAlasanBatal(alasanBatal) == null
 
     init {
         getSatuNota()

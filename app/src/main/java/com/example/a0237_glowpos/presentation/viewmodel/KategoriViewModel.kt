@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -47,6 +48,9 @@ class KategoriViewModel(private val repositoryKategori: RepositoryKategori) : Vi
             statusUiKategori = StatusUiKategori.Loading
             statusUiKategori = try {
                 StatusUiKategori.Success(repositoryKategori.getDataKategori(kataKunci.trim().ifBlank { null }))
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiKategori.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
@@ -71,6 +75,9 @@ class KategoriViewModel(private val repositoryKategori: RepositoryKategori) : Vi
                 repositoryKategori.hapusSatuKategori(id)
                 loadKategori()
                 PESAN_KATEGORI_DIHAPUS
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 PESAN_GAGAL_TERHUBUNG
             } catch (e: Exception) {

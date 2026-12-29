@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.viewmodel
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,6 +53,9 @@ class ProdukViewModel(
                 // Filter dikosongkan jika kategorinya sudah dihapus
                 if (daftarKategori.none { it.id == kategoriTerpilih }) kategoriTerpilih = null
                 StatusUiProduk.Success(ambilProduk())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiProduk.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {
@@ -67,6 +71,9 @@ class ProdukViewModel(
             statusUiProduk = StatusUiProduk.Loading
             statusUiProduk = try {
                 StatusUiProduk.Success(ambilProduk())
+            } catch (e: CancellationException) {
+                // Dibatalkan (request lama diganti yang baru, atau halaman ditutup), bukan error
+                throw e
             } catch (e: IOException) {
                 StatusUiProduk.Error(PESAN_GAGAL_TERHUBUNG)
             } catch (e: Exception) {

@@ -298,9 +298,6 @@ fun validasiAlasanBatal(alasan: String): String? {
 
 // ===================== FORM LAPORAN =====================
 
-// Jenis laporan yang dikirim ke server (LAP-01)
-const val JENIS_HARIAN = "HARIAN"
-const val JENIS_BULANAN = "BULANAN"
 
 // LAP-05: judul wajib, maksimal 100 karakter
 fun validasiJudulLaporan(judul: String): String? {

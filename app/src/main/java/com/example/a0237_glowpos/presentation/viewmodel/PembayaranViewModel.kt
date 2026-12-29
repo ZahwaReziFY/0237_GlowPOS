@@ -66,10 +66,11 @@ class PembayaranViewModel(private val repositoryKeranjang: RepositoryKeranjang) 
     fun checkout() {
         if (!uiStatePembayaran.isEntryValid || statusUiCheckout is StatusUiCheckout.Loading) return
 
+        val detail = uiStatePembayaran.detailPembayaran
+        val metode = detail.metodePembayaran ?: return
+
         viewModelScope.launch {
             statusUiCheckout = StatusUiCheckout.Loading
-            val detail = uiStatePembayaran.detailPembayaran
-            val metode = detail.metodePembayaran ?: return@launch
             // QRIS hanya dicatat sebagai metode pembayaran (KSR-07)
             val uang = if (metode == METODE_TUNAI) detail.uangDiterima.toIntOrNull() else null
 
