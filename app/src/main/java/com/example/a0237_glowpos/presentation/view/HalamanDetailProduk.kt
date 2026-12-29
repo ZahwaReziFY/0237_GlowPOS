@@ -55,6 +55,7 @@ fun DetailProdukScreen(
     viewModel: DetailProdukViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiHapus = viewModel.statusUiHapusProduk
     val pesanDihapus = stringResource(R.string.produk_dihapus)
@@ -78,7 +79,8 @@ fun DetailProdukScreen(
             is StatusUiHapusProduk.Error -> {
                 tampilDialogHapus = false
                 viewModel.resetStatusHapus()
-                snackbarHostState.showSnackbar(statusUiHapus.pesan)
+                // "Coba Lagi" membuka dialog konfirmasi hapus lagi
+                snackbarHostState.tampilkanPesan(statusUiHapus.pesan, labelCobaLagi) { tampilDialogHapus = true }
             }
             else -> Unit
         }
