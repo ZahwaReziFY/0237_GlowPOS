@@ -181,19 +181,13 @@ fun DetailProdukBody(
                 onClick = onEditClick,
                 modifier = Modifier.weight(1f)
             )
-            Button(
+            TombolKapsul(
+                teks = stringResource(R.string.hapus),
                 onClick = onHapusClick,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(dimensionResource(R.dimen.tinggi_tombol))
-            ) {
-                Text(stringResource(R.string.hapus), style = MaterialTheme.typography.titleMedium)
-            }
+                warnaLatar = MaterialTheme.colorScheme.error,
+                warnaTeks = MaterialTheme.colorScheme.onError,
+                modifier = Modifier.weight(1f)
+            )
         }
         Spacer(Modifier.height(jarak))
     }
