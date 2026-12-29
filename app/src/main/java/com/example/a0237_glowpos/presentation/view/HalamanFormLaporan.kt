@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +69,8 @@ fun FormLaporanScreen(
     modifier: Modifier = Modifier,
     viewModel: FormLaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val statusUiSimpan = viewModel.statusUiSimpanLaporan
     val pesanBerhasil = stringResource(
         if (viewModel.modeEdit) R.string.judul_laporan_diubah else R.string.laporan_dibuat
@@ -75,6 +79,11 @@ fun FormLaporanScreen(
     LaunchedEffect(statusUiSimpan) {
         if (statusUiSimpan is StatusUiSimpanLaporan.Success) {
             navigateBackDenganPesan(pesanBerhasil)
+        }
+        // Error umum ditampilkan dengan snackbar (SRS 4.1), dengan tombol "Coba Lagi"
+        // jika server tidak bisa dihubungi (UMUM-04)
+        if (statusUiSimpan is StatusUiSimpanLaporan.Error) {
+            snackbarHostState.tampilkanPesan(statusUiSimpan.pesan, labelCobaLagi, onCobaLagi = viewModel::simpanLaporan)
         }
     }
 
@@ -88,6 +97,7 @@ fun FormLaporanScreen(
                 modifier = Modifier.statusBarsPadding()
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
@@ -115,15 +125,6 @@ fun FormLaporanScreen(
                         FormBuatLaporan(viewModel = viewModel, enabled = !sedangMemuat)
                     }
 
-                    // Error umum dari server, contoh "Tidak dapat terhubung ke server"
-                    if (statusUiSimpan is StatusUiSimpanLaporan.Error) {
-                        Text(
-                            text = statusUiSimpan.pesan,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
-                        )
-                    }
                 }
                 Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
