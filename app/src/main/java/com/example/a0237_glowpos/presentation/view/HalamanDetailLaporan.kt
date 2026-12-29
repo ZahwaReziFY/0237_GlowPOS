@@ -56,6 +56,9 @@ fun DetailLaporanScreen(
     viewModel: DetailLaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
+    // Aksi terakhir (export atau hitung ulang), diulang oleh tombol "Coba Lagi"
+    var aksiTerakhir by remember { mutableStateOf<(() -> Unit)?>(null) }
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiAksi = viewModel.statusUiAksiLaporan
     val pesanDihitungUlang = stringResource(R.string.laporan_dihitung_ulang)
@@ -87,9 +90,16 @@ fun DetailLaporanScreen(
                 navigateBackDenganPesan(pesanDihapus)
             }
             is StatusUiAksiLaporan.Error -> {
+                val dariHapus = tampilDialogHapus
                 tampilDialogHapus = false
                 viewModel.resetStatusAksi()
-                snackbarHostState.showSnackbar(statusUiAksi.pesan)
+                snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
+                    if (dariHapus) {
+                        tampilDialogHapus = true
+                    } else {
+                        aksiTerakhir?.invoke()
+                    }
+                }
             }
             else -> Unit
         }
@@ -117,8 +127,14 @@ fun DetailLaporanScreen(
             is StatusUiDetailLaporan.Success -> DetailLaporanBody(
                 laporan = status.laporan,
                 sedangMemproses = statusUiAksi is StatusUiAksiLaporan.Loading && !tampilDialogHapus,
-                onExportClick = viewModel::exportCsv,
-                onHitungUlangClick = viewModel::hitungUlangLaporan,
+                onExportClick = {
+                    aksiTerakhir = viewModel::exportCsv
+                    viewModel.exportCsv()
+                },
+                onHitungUlangClick = {
+                    aksiTerakhir = viewModel::hitungUlangLaporan
+                    viewModel.hitungUlangLaporan()
+                },
                 onEditClick = { navigateToEditItem(status.laporan.id) },
                 onHapusClick = { tampilDialogHapus = true },
                 modifier = Modifier.padding(innerPadding)
