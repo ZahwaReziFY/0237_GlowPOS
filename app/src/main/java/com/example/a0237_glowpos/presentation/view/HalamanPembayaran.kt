@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.animation.animateColorAsState
@@ -63,16 +65,20 @@ fun PembayaranScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialog by rememberSaveable { mutableStateOf(false) }
+    val getar = LocalHapticFeedback.current
 
     LaunchedEffect(statusUiCheckout) {
         when (statusUiCheckout) {
             is StatusUiCheckout.Success -> {
+                // Getaran konfirmasi saat transaksi berhasil disimpan
+                getar.performHapticFeedback(HapticFeedbackType.Confirm)
                 tampilDialog = false
                 navigateToNota(statusUiCheckout.idNota)
             }
             // Contoh "Stok Toner Niacinamide 100 ml tidak mencukupi" (KSR-09) ditampilkan
             // dengan snackbar (SRS 4.1). "Coba Lagi" membuka dialog konfirmasi lagi (KSR-08)
             is StatusUiCheckout.Error -> {
+                getar.performHapticFeedback(HapticFeedbackType.Reject)
                 tampilDialog = false
                 snackbarHostState.tampilkanPesan(statusUiCheckout.pesan, labelCobaLagi) { tampilDialog = true }
             }
@@ -192,7 +198,8 @@ fun PembayaranBody(
             // Kembalian dihitung otomatis (KSR-07)
             BarisNilai(
                 label = stringResource(R.string.kembalian),
-                nilai = formatRupiah(uiStatePembayaran.kembalian.toLong())
+                nilai = formatRupiah(uiStatePembayaran.kembalian.toLong()),
+                angka = uiStatePembayaran.kembalian.toLong()
             )
         }
 
@@ -210,7 +217,7 @@ fun PembayaranBody(
 
 // Label di kiri, nilai uang tebal di kanan
 @Composable
-fun BarisNilai(label: String, nilai: String, modifier: Modifier = Modifier) {
+fun BarisNilai(label: String, nilai: String, modifier: Modifier = Modifier, angka: Long = 0L) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth()
@@ -221,8 +228,10 @@ fun BarisNilai(label: String, nilai: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
-        Text(
-            text = nilai,
+        // Nilai berganti halus, misalnya kembalian saat uang diterima diketik
+        TeksAngka(
+            teks = nilai,
+            nilai = angka,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
