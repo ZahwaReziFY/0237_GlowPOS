@@ -62,6 +62,7 @@ fun KategoriScreen(
     viewModel: KategoriViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     // Id kategori yang akan dihapus; tidak null berarti dialog konfirmasi tampil
     var idAkanDihapus by rememberSaveable { mutableStateOf<Int?>(null) }
 
@@ -78,9 +79,11 @@ fun KategoriScreen(
     LaunchedEffect(viewModel.pesan) {
         val pesan = viewModel.pesan
         if (pesan != null) {
+            val gagalDihapus = idAkanDihapus
             idAkanDihapus = null
             viewModel.hapusPesan()
-            snackbarHostState.showSnackbar(pesan)
+            // "Coba Lagi" membuka lagi dialog konfirmasi hapus
+            snackbarHostState.tampilkanPesan(pesan, labelCobaLagi) { idAkanDihapus = gagalDihapus }
         }
     }
 
