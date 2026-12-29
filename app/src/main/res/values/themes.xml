@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme._0237_GlowPOS" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Latar jendela Charcoal, sama dengan halaman Splash, supaya tidak ada
+         layar putih sebelum aplikasi tampil -->
+    <style name="Theme._0237_GlowPOS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/charcoal</item>
+    </style>
 </resources>
