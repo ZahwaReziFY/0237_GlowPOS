@@ -1,5 +1,9 @@
 package com.example.a0237_glowpos.domain.model
 
+// Jenis laporan yang dikirim ke server (LAP-01)
+const val JENIS_HARIAN = "HARIAN"
+const val JENIS_BULANAN = "BULANAN"
+
 // Satu baris di Daftar Laporan: judul, jenis, periode, total omzet (LAP-04)
 data class RingkasanLaporan(
     val id: Int,

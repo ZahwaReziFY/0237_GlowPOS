@@ -5,9 +5,10 @@
     <!-- Mengakses backend REST API -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- allowBackup false: token login di DataStore tidak ikut dicadangkan atau dipindah ke perangkat lain -->
     <application
         android:name=".data.repositori.AplikasiGlowPOS"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"

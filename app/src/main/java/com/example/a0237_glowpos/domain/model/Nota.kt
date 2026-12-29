@@ -1,5 +1,9 @@
 package com.example.a0237_glowpos.domain.model
 
+// Status nota yang tersimpan di server (NOTA-02)
+const val STATUS_LUNAS = "LUNAS"
+const val STATUS_BATAL = "BATAL"
+
 // Satu baris di Riwayat Nota (NOTA-02)
 data class RingkasanNota(
     val id: Int,

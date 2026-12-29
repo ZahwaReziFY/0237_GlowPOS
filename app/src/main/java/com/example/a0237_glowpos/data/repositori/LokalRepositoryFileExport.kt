@@ -1,5 +1,8 @@
 package com.example.a0237_glowpos.data.repositori
 
+import com.example.a0237_glowpos.domain.model.JENIS_HARIAN
+import com.example.a0237_glowpos.domain.model.JENIS_BULANAN
+import com.example.a0237_glowpos.domain.model.NAMA_FILE_BULANAN
 import android.content.Context
 import com.example.a0237_glowpos.domain.model.FileExport
 import com.example.a0237_glowpos.domain.repositori.RepositoryFileExport
@@ -46,7 +49,7 @@ class LokalRepositoryFileExport(
         daftar.map { file ->
             FileExport(
                 namaFile = file.name,
-                jenis = if (file.name.contains("_Bulanan_")) "BULANAN" else "HARIAN",
+                jenis = if (file.name.contains("_${NAMA_FILE_BULANAN}_")) JENIS_BULANAN else JENIS_HARIAN,
                 ukuranByte = file.length(),
                 disimpanPada = file.lastModified()
             )

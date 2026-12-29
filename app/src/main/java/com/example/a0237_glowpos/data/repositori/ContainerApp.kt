@@ -77,9 +77,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     private val konverterJson = json.asConverterFactory("application/json".toMediaType())
 
-    // Menampilkan request dan response di Logcat (untuk debugging)
+    // Menampilkan metode, alamat, status, dan waktu request di Logcat (untuk debugging).
+    // Isi request tidak ditampilkan, supaya password dan token tidak ikut tercetak
     private val logging = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.BASIC
     }
 
     // Klien khusus untuk refresh token, tanpa interceptor token dan autentikator
