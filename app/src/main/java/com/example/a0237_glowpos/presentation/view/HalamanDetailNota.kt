@@ -1,5 +1,11 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.a0237_glowpos.presentation.viewmodel.METODE_TUNAI
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,12 +64,17 @@ fun DetailNotaScreen(
     viewModel: DetailNotaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar dijalankan di cakupan halaman, supaya tidak ikut berhenti saat
+    // status direset (kunci LaunchedEffect berubah)
+    val cakupan = rememberCoroutineScope()
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     var tampilDialogBatal by rememberSaveable { mutableStateOf(false) }
     var tampilDialogHapus by rememberSaveable { mutableStateOf(false) }
     val statusUiAksi = viewModel.statusUiAksiNota
     val pesanDibatalkan = stringResource(R.string.nota_dibatalkan)
     val pesanDihapus = stringResource(R.string.nota_dihapus)
+    // Dibuka langsung setelah checkout berhasil (KSR-10)
+    val dariCheckout = rememberSaveable { !pesanAwal.isNullOrBlank() }
 
     LaunchedEffect(pesanAwal) {
         if (!pesanAwal.isNullOrBlank()) snackbarHostState.showSnackbar(pesanAwal)
@@ -75,7 +86,9 @@ fun DetailNotaScreen(
             is StatusUiAksiNota.Dibatalkan -> {
                 tampilDialogBatal = false
                 viewModel.resetStatusAksi()
-                snackbarHostState.showSnackbar(pesanDibatalkan)
+                cakupan.launch {
+                    snackbarHostState.showSnackbar(pesanDibatalkan)
+                }
             }
             is StatusUiAksiNota.Dihapus -> {
                 tampilDialogHapus = false
@@ -87,11 +100,13 @@ fun DetailNotaScreen(
                 tampilDialogHapus = false
                 viewModel.resetStatusAksi()
                 // "Coba Lagi" membuka lagi dialog yang tadi dipakai
-                snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
-                    if (dariBatal) {
-                        tampilDialogBatal = true
-                    } else {
-                        tampilDialogHapus = true
+                cakupan.launch {
+                    snackbarHostState.tampilkanPesan(statusUiAksi.pesan, labelCobaLagi) {
+                        if (dariBatal) {
+                            tampilDialogBatal = true
+                        } else {
+                            tampilDialogHapus = true
+                        }
                     }
                 }
             }
@@ -120,6 +135,7 @@ fun DetailNotaScreen(
             )
             is StatusUiDetailNota.Success -> DetailNotaBody(
                 nota = status.nota,
+                tampilBerhasil = dariCheckout && status.nota.status != STATUS_BATAL,
                 onBatalkanClick = {
                     viewModel.resetAlasanBatal()
                     tampilDialogBatal = true
@@ -159,7 +175,8 @@ fun DetailNotaBody(
     nota: Nota,
     onBatalkanClick: () -> Unit,
     onHapusClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tampilBerhasil: Boolean = false
 ) {
     val batal = nota.status == STATUS_BATAL
     val jarak = dimensionResource(R.dimen.padding_medium)
@@ -170,6 +187,11 @@ fun DetailNotaBody(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = dimensionResource(R.dimen.padding_large))
     ) {
+        if (tampilBerhasil) {
+            KartuPembayaranBerhasil(nota = nota)
+            Spacer(Modifier.height(jarak))
+        }
+
         // NOTA-03: data pembayaran
         KartuPutih {
             BarisNota(stringResource(R.string.label_nomor), nota.nomorNota)
@@ -338,6 +360,44 @@ fun DialogBatalNota(
                         modifier = Modifier.weight(1f)
                     )
                 }
+            }
+        }
+    }
+}
+
+// Kartu sukses setelah checkout: tanda centang, "Pembayaran berhasil",
+// dan kembalian untuk pembayaran tunai. Muncul dengan skala 0.92 -> 1
+@Composable
+fun KartuPembayaranBerhasil(nota: Nota, modifier: Modifier = Modifier) {
+    KartuPutih(modifier = modifier.munculDialog()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            IkonStatus(
+                ikon = Icons.Filled.Check,
+                warnaLatar = MaterialTheme.colorScheme.secondary,
+                warnaIkon = MaterialTheme.colorScheme.onSecondary,
+                modifier = Modifier.size(56.dp)
+            )
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
+            Text(
+                text = stringResource(R.string.pembayaran_berhasil),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (nota.metodePembayaran == METODE_TUNAI) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.kembalian),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = formatRupiah(nota.kembalian.toLong()),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     }
