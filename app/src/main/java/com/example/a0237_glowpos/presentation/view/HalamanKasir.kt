@@ -69,6 +69,7 @@ fun KasirScreen(
     viewModel: KasirViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val labelCobaLagi = stringResource(R.string.coba_lagi)
     val penanda = rememberPenandaMuncul()
     var idItemAkanDihapus by rememberSaveable { mutableStateOf<Int?>(null) }
     var tampilDialogKosongkan by rememberSaveable { mutableStateOf(false) }
@@ -85,7 +86,8 @@ fun KasirScreen(
         val pesan = viewModel.pesan
         if (pesan != null) {
             viewModel.hapusPesan()
-            snackbarHostState.showSnackbar(pesan)
+            // "Coba Lagi" memuat ulang katalog dan keranjang dari server
+            snackbarHostState.tampilkanPesan(pesan, labelCobaLagi, onCobaLagi = viewModel::loadHalaman)
         }
     }
 
