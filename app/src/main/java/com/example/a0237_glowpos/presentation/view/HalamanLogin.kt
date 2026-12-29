@@ -1,5 +1,6 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,6 +95,10 @@ fun FormLogin(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_extra_large) * 2))
+
+        // Logo monogram G GlowPOS
+        LogoGlowPOS(ukuranLogo = 48.dp)
+        Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
 
         KartuPutih {
             KolomIsian(
