@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -71,6 +73,7 @@ fun KasirScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val labelCobaLagi = stringResource(R.string.coba_lagi)
     val penanda = rememberPenandaMuncul()
+    val getar = LocalHapticFeedback.current
     var idItemAkanDihapus by rememberSaveable { mutableStateOf<Int?>(null) }
     var tampilDialogKosongkan by rememberSaveable { mutableStateOf(false) }
 
@@ -86,6 +89,8 @@ fun KasirScreen(
         val pesan = viewModel.pesan
         if (pesan != null) {
             viewModel.hapusPesan()
+            // Getaran tolak, misalnya saat jumlah melebihi stok
+            getar.performHapticFeedback(HapticFeedbackType.Reject)
             // "Coba Lagi" memuat ulang katalog dan keranjang dari server
             snackbarHostState.tampilkanPesan(pesan, labelCobaLagi, onCobaLagi = viewModel::loadHalaman)
         }
@@ -177,7 +182,11 @@ fun KasirScreen(
                                     KartuKatalog(
                                         produk = produk,
                                         enabled = !viewModel.sedangMemproses,
-                                        onClick = { viewModel.tambahKeKeranjang(produk) },
+                                        // Getaran ringan saat produk ditambahkan ke keranjang
+                                        onClick = {
+                                            getar.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            viewModel.tambahKeKeranjang(produk)
+                                        },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -240,10 +249,22 @@ fun KasirScreen(
                             KartuItemKeranjang(
                                 item = item,
                                 enabled = !viewModel.sedangMemproses,
-                                onKurangiClick = { viewModel.kurangiJumlah(item) },
-                                onTambahClick = { viewModel.tambahJumlah(item) },
+                                onKurangiClick = {
+                                    getar.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    viewModel.kurangiJumlah(item)
+                                },
+                                onTambahClick = {
+                                    getar.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    viewModel.tambahJumlah(item)
+                                },
                                 onHapusClick = { idItemAkanDihapus = item.id },
+                                // Item lain bergeser halus saat ada item ditambah atau dihapus
                                 modifier = Modifier
+                                    .animateItem(
+                                        fadeInSpec = null,
+                                        placementSpec = tweenKeluar(DURASI_NORMAL),
+                                        fadeOutSpec = tweenKeluar(DURASI_SINGKAT)
+                                    )
                                     .munculBertahap(indeks, "keranjang_${item.id}", penanda)
                                     .padding(horizontal = dimensionResource(R.dimen.padding_large))
                             )
@@ -409,8 +430,9 @@ fun KartuItemKeranjang(
                         enabled = enabled && item.jumlah > 1,
                         onClick = onKurangiClick
                     )
-                    Text(
-                        text = item.jumlah.toString(),
+                    TeksAngka(
+                        teks = item.jumlah.toString(),
+                        nilai = item.jumlah.toLong(),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_small))
                     )
@@ -421,8 +443,9 @@ fun KartuItemKeranjang(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = formatRupiah(item.subtotal.toLong()),
+                TeksAngka(
+                    teks = formatRupiah(item.subtotal.toLong()),
+                    nilai = item.subtotal.toLong(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -477,8 +500,9 @@ fun BarisTotalBayar(
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            Text(
-                text = formatRupiah(total.toLong()),
+            TeksAngka(
+                teks = formatRupiah(total.toLong()),
+                nilai = total.toLong(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
