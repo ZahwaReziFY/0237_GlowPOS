@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -30,7 +32,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0237_glowpos.R
 import com.example.a0237_glowpos.presentation.theme.Blush
 import com.example.a0237_glowpos.presentation.theme.Charcoal
-import com.example.a0237_glowpos.presentation.theme.RoseGold
 import com.example.a0237_glowpos.presentation.theme.White
 import com.example.a0237_glowpos.presentation.viewmodel.PenyediaViewModel
 import com.example.a0237_glowpos.presentation.viewmodel.SplashViewModel
@@ -54,8 +55,7 @@ fun SplashScreen(
         }
     }
 
-    // Tampilan sesuai prototype Figma "01 Splash": latar Charcoal,
-    // logo lingkaran Rose gold dengan huruf "G", nama aplikasi putih, dan titik loading
+    // Latar Charcoal, logo monogram G, nama aplikasi putih, dan titik loading
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -63,19 +63,12 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(120.dp)
-                .background(color = RoseGold, shape = CircleShape)
-        ) {
-            Text(
-                text = "G",
-                fontSize = 52.sp,
-                fontWeight = FontWeight.Bold,
-                color = Charcoal
-            )
-        }
+        // Logo monogram G GlowPOS
+        Image(
+            painter = painterResource(R.drawable.logo_glowpos),
+            contentDescription = null,
+            modifier = Modifier.size(120.dp)
+        )
 
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_large)))
 
