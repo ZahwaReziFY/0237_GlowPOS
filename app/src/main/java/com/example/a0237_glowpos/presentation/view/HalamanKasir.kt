@@ -1,5 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -72,8 +74,10 @@ fun KasirScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val labelCobaLagi = stringResource(R.string.coba_lagi)
+    val pesanStokHabis = stringResource(R.string.stok_produk_habis)
     val penanda = rememberPenandaMuncul()
     val getar = LocalHapticFeedback.current
+    val cakupan = rememberCoroutineScope()
     var idItemAkanDihapus by rememberSaveable { mutableStateOf<Int?>(null) }
     var tampilDialogKosongkan by rememberSaveable { mutableStateOf(false) }
 
@@ -92,7 +96,9 @@ fun KasirScreen(
             // Getaran tolak, misalnya saat jumlah melebihi stok
             getar.performHapticFeedback(HapticFeedbackType.Reject)
             // "Coba Lagi" memuat ulang katalog dan keranjang dari server
-            snackbarHostState.tampilkanPesan(pesan, labelCobaLagi, onCobaLagi = viewModel::loadHalaman)
+            cakupan.launch {
+                snackbarHostState.tampilkanPesan(pesan, labelCobaLagi, onCobaLagi = viewModel::loadHalaman)
+            }
         }
     }
 
@@ -186,6 +192,15 @@ fun KasirScreen(
                                         onClick = {
                                             getar.performHapticFeedback(HapticFeedbackType.ContextClick)
                                             viewModel.tambahKeKeranjang(produk)
+                                        },
+                                        // Produk stok 0 tetap tidak masuk keranjang (KSR-01),
+                                        // tetapi kasir diberi tahu lewat getaran dan snackbar
+                                        onStokHabisClick = {
+                                            getar.performHapticFeedback(HapticFeedbackType.Reject)
+                                            cakupan.launch {
+                                                snackbarHostState.currentSnackbarData?.dismiss()
+                                                snackbarHostState.showSnackbar(pesanStokHabis.format(produk.namaProduk))
+                                            }
                                         },
                                         modifier = Modifier.weight(1f)
                                     )
@@ -319,15 +334,16 @@ fun KartuKatalog(
     produk: Produk,
     enabled: Boolean,
     onClick: () -> Unit,
+    onStokHabisClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val stokHabis = produk.stok == 0
     val sumber = remember { MutableInteractionSource() }
 
     Card(
-        onClick = onClick,
         // Produk stok 0 ditandai dan tidak dapat ditambahkan (KSR-01)
-        enabled = enabled && !stokHabis,
+        onClick = if (stokHabis) onStokHabisClick else onClick,
+        enabled = enabled,
         interactionSource = sumber,
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
         colors = CardDefaults.cardColors(
