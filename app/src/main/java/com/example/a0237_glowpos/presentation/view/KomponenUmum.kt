@@ -1,6 +1,7 @@
 package com.example.a0237_glowpos.presentation.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +54,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.a0237_glowpos.R
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 
 // ===================== TOP BAR DENGAN TOMBOL KEMBALI =====================
 // Halaman selain menu utama punya judul dan tombol kembali (SRS 4.1).
@@ -62,6 +78,7 @@ fun TopBarKembali(
     navigateUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -75,9 +92,11 @@ fun TopBarKembali(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
-            modifier = Modifier.size(40.dp)
+            modifier = Modifier
+                .efekTekan(sumber)
+                .size(40.dp)
         ) {
-            IconButton(onClick = navigateUp) {
+            IconButton(onClick = navigateUp, interactionSource = sumber) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.kembali)
@@ -223,11 +242,14 @@ fun TombolUtama(
     enabled: Boolean = true,
     sedangMemuat: Boolean = false
 ) {
+    val sumber = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled && !sedangMemuat,
         shape = CircleShape,
+        interactionSource = sumber,
         modifier = modifier
+            .efekTekan(sumber)
             .fillMaxWidth()
             .height(dimensionResource(R.dimen.tinggi_tombol))
     ) {
@@ -240,6 +262,33 @@ fun TombolUtama(
         } else {
             Text(text = teks, style = MaterialTheme.typography.titleMedium)
         }
+    }
+}
+
+// ===================== TOMBOL KAPSUL BERWARNA =====================
+// Tombol kapsul dengan warna tertentu, contoh "Hapus" merah atau "Batal" abu,
+// dengan efek ditekan yang sama dengan TombolUtama
+@Composable
+fun TombolKapsul(
+    teks: String,
+    onClick: () -> Unit,
+    warnaLatar: Color,
+    warnaTeks: Color,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val sumber = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        interactionSource = sumber,
+        colors = ButtonDefaults.buttonColors(containerColor = warnaLatar, contentColor = warnaTeks),
+        modifier = modifier
+            .efekTekan(sumber)
+            .height(dimensionResource(R.dimen.tinggi_tombol))
+    ) {
+        Text(text = teks, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -300,7 +349,8 @@ fun DialogKonfirmasi(
     Dialog(onDismissRequest = { if (!sedangMemuat) onBatal() }) {
         Surface(
             shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_besar)),
-            color = MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.munculDialog()
         ) {
             Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
                 Text(
@@ -310,20 +360,14 @@ fun DialogKonfirmasi(
                 )
                 Spacer(Modifier.height(dimensionResource(R.dimen.padding_medium)))
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                    Button(
+                    TombolKapsul(
+                        teks = stringResource(R.string.batal),
                         onClick = onBatal,
                         enabled = !sedangMemuat,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(dimensionResource(R.dimen.tinggi_tombol))
-                    ) {
-                        Text(stringResource(R.string.batal), style = MaterialTheme.typography.titleMedium)
-                    }
+                        warnaLatar = MaterialTheme.colorScheme.surfaceVariant,
+                        warnaTeks = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
                     TombolUtama(
                         teks = stringResource(R.string.ya),
                         onClick = onYa,
@@ -422,5 +466,83 @@ fun BadgeStok(stok: Int, modifier: Modifier = Modifier) {
             warnaTeks = MaterialTheme.colorScheme.onTertiary,
             modifier = modifier
         )
+    }
+}
+
+// ===================== ATURAN MOTION GLOWPOS =====================
+// 1. Easing ease-out, tidak ada animasi linear
+// 2. Stagger 50 ms per item daftar
+// 3. Ditekan: skala 0.96, lalu kembali dengan spring
+// 4. Durasi 200–300 ms
+// 5. Dropdown muncul dari kolom yang diketuk (bawaan DropdownMenu Material 3)
+
+const val DURASI_SINGKAT = 200
+const val DURASI_NORMAL = 250
+const val DURASI_PANJANG = 300
+const val JEDA_STAGGER = 50
+
+// Hanya 10 item pertama yang muncul bergantian, supaya daftar panjang tidak lama
+private const val BATAS_STAGGER = 10
+
+val EasingKeluar: Easing = EaseOutCubic
+
+// Tween dengan easing ease-out
+fun <T> tweenKeluar(durasi: Int = DURASI_NORMAL, jeda: Int = 0): TweenSpec<T> =
+    tween(durationMillis = durasi, delayMillis = jeda, easing = EasingKeluar)
+
+// Efek ditekan: mengecil ke 0.96 saat ditekan, lalu kembali dengan spring.
+// interactionSource harus sama dengan yang dipakai tombol atau kartu
+fun Modifier.efekTekan(interactionSource: InteractionSource): Modifier = composed {
+    val ditekan by interactionSource.collectIsPressedAsState()
+    val skala by animateFloatAsState(
+        targetValue = if (ditekan) 0.96f else 1f,
+        animationSpec = if (ditekan) {
+            tweenKeluar<Float>(durasi = 100)
+        } else {
+            spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        },
+        label = "skala_tekan"
+    )
+    graphicsLayer {
+        scaleX = skala
+        scaleY = skala
+    }
+}
+
+// Menyimpan item yang sudah dianimasikan, supaya tidak diputar ulang saat di-scroll
+@Composable
+fun rememberPenandaMuncul(): MutableSet<Any> = remember { mutableSetOf() }
+
+// Item daftar muncul bergantian: memudar masuk dan naik sedikit,
+// dengan jeda 50 ms per item dan durasi 300 ms ease-out
+fun Modifier.munculBertahap(indeks: Int, kunci: Any, penanda: MutableSet<Any>): Modifier = composed {
+    val perluAnimasi = remember(kunci) { kunci !in penanda && indeks < BATAS_STAGGER }
+    val progres = remember(kunci) { Animatable(if (perluAnimasi) 0f else 1f) }
+
+    LaunchedEffect(kunci) {
+        penanda.add(kunci)
+        if (perluAnimasi) {
+            delay(indeks * JEDA_STAGGER.toLong())
+            progres.animateTo(1f, tweenKeluar(DURASI_PANJANG))
+        }
+    }
+
+    graphicsLayer {
+        alpha = progres.value
+        translationY = (1f - progres.value) * 16.dp.toPx()
+    }
+}
+
+// Dialog muncul dengan skala 0.92 -> 1 dan memudar masuk, 250 ms ease-out
+fun Modifier.munculDialog(): Modifier = composed {
+    val progres = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progres.animateTo(1f, tweenKeluar(DURASI_NORMAL))
+    }
+    graphicsLayer {
+        val skala = 0.92f + 0.08f * progres.value
+        scaleX = skala
+        scaleY = skala
+        alpha = progres.value
     }
 }
